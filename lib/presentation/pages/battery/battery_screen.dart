@@ -105,6 +105,7 @@ class _BatteryContent extends StatelessWidget {
     final wear = info.wearPercent;
     final unknown = AppStrings.tr('not_reported');
     final manufacture = info.manufactureDate;
+    final firstBatteryUse = info.batteryFirstUseDate;
     final plugged = info.isPluggedIn;
     final history = info.history;
     final minutes = info.runtimeMinutes;
@@ -341,6 +342,26 @@ class _BatteryContent extends StatelessWidget {
                                   context,
                                 ).formatCompactDate(manufacture),
                         ),
+                        if (info.lenovoBatteryDates)
+                          BatteryInfoRow(
+                            icon: Icons.power_settings_new_outlined,
+                            iconColor: AppColors.iconCyan,
+                            label: AppStrings.tr('lenovo_battery_first_use'),
+                            value: firstBatteryUse == null
+                                ? unknown
+                                : MaterialLocalizations.of(
+                                    context,
+                                  ).formatCompactDate(firstBatteryUse),
+                          ),
+                        if (firstBatteryUse != null)
+                          Text(AppStrings.tr('lenovo_battery_first_use_note')),
+                        if (info.manufactureFromLenovo)
+                          Text(
+                            AppStrings.tr('lenovo_battery_manufacture_source'),
+                          ),
+                        if (info.lenovoBatteryDates &&
+                            (manufacture == null || firstBatteryUse == null))
+                          Text(AppStrings.tr('lenovo_battery_dates_missing')),
                         if (months != null)
                           BatteryInfoRow(
                             icon: Icons.history,

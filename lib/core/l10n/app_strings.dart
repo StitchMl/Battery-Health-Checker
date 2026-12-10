@@ -70,6 +70,13 @@ class AppStrings {
   };
 
   static const Map<String, String> _en = {
+    'lenovo_battery_first_use': 'Battery first use (Lenovo)',
+    'lenovo_battery_first_use_note':
+        'Lenovo reports this date for the installed battery, not the computer’s first power-on.',
+    'lenovo_battery_manufacture_source':
+        'The manufacture date was read from Lenovo Energy Management.',
+    'lenovo_battery_dates_missing':
+        'Lenovo did not provide all battery dates to this app. If Vantage shows more details, check Device → Power.',
     'pc_history': 'PC history',
     'pc_first_power_on': 'First physical power-on',
     'pc_not_verifiable': 'Not verifiable in Windows',

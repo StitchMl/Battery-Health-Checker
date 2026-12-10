@@ -6,6 +6,7 @@ import 'package:html/parser.dart' as html_parser;
 
 import '../../domain/entities/battery_info.dart';
 import '../../domain/entities/battery_insights.dart';
+import '../../domain/entities/battery_service_dates.dart';
 import '../../domain/entities/capacity_sample.dart';
 import 'battery_history.dart';
 
@@ -21,7 +22,7 @@ class WindowsBatteryDataSource {
   /// Cached report data so we don't re-run powercfg
   /// on every periodic refresh.
   _ReportData? _cachedReport;
-  DateTime? _manufactureDate;
+  BatteryServiceDates _batteryDates = const BatteryServiceDates();
   static const _metrics = MethodChannel('battery_checker/windows_metrics');
 
   /// Fetches battery info, combining real-time level
@@ -35,7 +36,7 @@ class WindowsBatteryDataSource {
     // without a battery.
     if (_cachedReport == null || forceRefreshReport) {
       _cachedReport = await _parseBatteryReport();
-      _manufactureDate = await _readManufactureDate();
+      _batteryDates = await _readBatteryDates();
     }
 
     // Get real-time data from battery_plus.
@@ -70,7 +71,10 @@ class WindowsBatteryDataSource {
       serialNumber: report.serialNumber,
       chemistry: report.chemistry,
       cycleCount: report.cycleCount,
-      manufactureDate: _manufactureDate,
+      manufactureDate: _batteryDates.manufactured,
+      batteryFirstUseDate: _batteryDates.firstUse,
+      lenovoBatteryDates: _batteryDates.lenovo,
+      manufactureFromLenovo: _batteryDates.manufactureFromLenovo,
       runtimeMinutes: BatteryInsights.runtimeMinutes(
         runtime as int?,
         plugged ?? isCharging,
@@ -78,21 +82,16 @@ class WindowsBatteryDataSource {
     );
   }
 
-  Future<DateTime?> _readManufactureDate() async {
+  Future<BatteryServiceDates> _readBatteryDates() async {
     try {
-      final result = await _metrics.invokeMapMethod<String, int>(
-        'manufactureDate',
+      final result = await _metrics.invokeMapMethod<String, Object?>(
+        'batteryDates',
       );
-      return BatteryInsights.manufactureDate(
-        result?['year'] ?? 0,
-        result?['month'] ?? 0,
-        result?['day'] ?? 0,
-        DateTime.now(),
-      );
+      return BatteryServiceDates.fromNative(result, DateTime.now());
     } on PlatformException {
-      return null;
+      return const BatteryServiceDates();
     } on MissingPluginException {
-      return null;
+      return const BatteryServiceDates();
     }
   }
 

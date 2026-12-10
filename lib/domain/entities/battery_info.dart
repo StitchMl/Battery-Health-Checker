@@ -48,6 +48,11 @@ class BatteryInfo {
   /// Firmware-reported manufacture date, not the date of first use.
   final DateTime? manufactureDate;
 
+  /// Date reported by the battery controller, not the computer’s first boot.
+  final DateTime? batteryFirstUseDate;
+  final bool lenovoBatteryDates;
+  final bool manufactureFromLenovo;
+
   /// Estimated minutes left at the current usage, if reported by Windows.
   final int? runtimeMinutes;
 
@@ -69,6 +74,9 @@ class BatteryInfo {
     this.powerRateMw,
     this.history = const [],
     this.manufactureDate,
+    this.batteryFirstUseDate,
+    this.lenovoBatteryDates = false,
+    this.manufactureFromLenovo = false,
     this.runtimeMinutes,
   });
 

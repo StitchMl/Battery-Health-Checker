@@ -1,5 +1,12 @@
 // Italian interface copy. Keep keys and placeholders in sync with the English defaults.
 const italianAppStrings = <String, String>{
+  'lenovo_battery_first_use': 'Primo utilizzo della batteria (Lenovo)',
+  'lenovo_battery_first_use_note':
+      'Lenovo indica questa data per la batteria installata, non per la prima accensione del PC.',
+  'lenovo_battery_manufacture_source':
+      'Data di fabbricazione letta dal driver Lenovo Energy Management.',
+  'lenovo_battery_dates_missing':
+      'Il driver Lenovo non ha fornito tutte le date della batteria. Se Vantage mostra più dati, controlla Dispositivo → Alimentazione.',
   'pc_history': 'Prime tracce del PC',
   'pc_first_power_on': 'Prima accensione fisica',
   'pc_not_verifiable': 'Non verificabile da Windows',

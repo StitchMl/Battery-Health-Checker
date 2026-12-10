@@ -1,4 +1,5 @@
 #include "battery_metrics.h"
+#include "lenovo_battery_packet.h"
 
 #include <windows.h>
 #include <shellapi.h>
@@ -9,6 +10,7 @@
 
 #include <flutter/standard_method_codec.h>
 
+#include <array>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -47,7 +49,11 @@ bool Query(HANDLE handle, DWORD ioctl, In& input, Out& output) {
          returned == sizeof(output);
 }
 
-std::optional<BATTERY_MANUFACTURE_DATE> ReadManufactureDate() {
+struct SingleSystemBattery {
+  std::optional<BATTERY_MANUFACTURE_DATE> manufacture;
+};
+
+std::optional<SingleSystemBattery> ReadSingleSystemBattery() {
   const DeviceList devices{SetupDiGetClassDevsW(
       &kBatteryInterface, nullptr, nullptr, DIGCF_PRESENT | DIGCF_DEVICEINTERFACE)};
   if (devices.value == INVALID_HANDLE_VALUE) return std::nullopt;
@@ -59,7 +65,10 @@ std::optional<BATTERY_MANUFACTURE_DATE> ReadManufactureDate() {
     iface.cbSize = static_cast<DWORD>(sizeof(iface));
     if (!SetupDiEnumDeviceInterfaces(devices.value, nullptr, &kBatteryInterface,
                                      i, &iface)) {
-      return GetLastError() == ERROR_NO_MORE_ITEMS ? date : std::nullopt;
+      if (GetLastError() == ERROR_NO_MORE_ITEMS && found) {
+        return SingleSystemBattery{date};
+      }
+      return std::nullopt;
     }
 
     DWORD bytes = 0;
@@ -107,6 +116,72 @@ std::optional<BATTERY_MANUFACTURE_DATE> ReadManufactureDate() {
   }
   return std::nullopt;
 }
+
+bool IsLenovoSystem() {
+  wchar_t maker[64] = {};
+  DWORD size = static_cast<DWORD>(sizeof(maker));
+  return RegGetValueW(HKEY_LOCAL_MACHINE,
+                       LR"(HARDWARE\DESCRIPTION\System\BIOS)",
+                       L"SystemManufacturer", RRF_RT_REG_SZ,
+                       nullptr, maker, &size) == ERROR_SUCCESS &&
+         CompareStringOrdinal(maker, -1, L"LENOVO", -1, TRUE) == CSTR_EQUAL;
+}
+
+std::optional<battery_checker::LenovoDateWords> ReadLenovoBatteryDates() {
+  // Lenovo Energy Management battery information, not a settings command.
+  constexpr DWORD kGetBatteryInformation = 0x83102138;
+  const BatteryHandle driver{CreateFileW(LR"(\\.\EnergyDrv)", FILE_READ_DATA,
+      FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING,
+      FILE_ATTRIBUTE_NORMAL, nullptr)};
+  if (driver.value == INVALID_HANDLE_VALUE) return std::nullopt;
+
+  std::optional<battery_checker::LenovoDateWords> dates;
+  for (DWORD slot : {0ul, 1ul, 2ul}) {
+    std::array<std::uint8_t, 84> packet{};
+    DWORD count = 0;
+    if (!DeviceIoControl(driver.value, kGetBatteryInformation, &slot,
+                         static_cast<DWORD>(sizeof(slot)), packet.data(),
+                         static_cast<DWORD>(packet.size()), &count, nullptr) ||
+        count > packet.size()) {
+      continue;
+    }
+    const auto candidate = battery_checker::ReadLenovoDateWords(packet.data(), count);
+    if (!candidate || (!candidate->manufactured && !candidate->first_use)) {
+      continue;
+    }
+    if (dates && (dates->manufactured != candidate->manufactured ||
+                  dates->first_use != candidate->first_use)) {
+      return std::nullopt;
+    }
+    dates = candidate;
+  }
+  return dates;
+}
+
+EncodableMap CollectBatteryDates() {
+  EncodableMap reading;
+  const auto battery = ReadSingleSystemBattery();
+  const bool lenovo = IsLenovoSystem();
+  reading[EncodableValue("lenovo")] = EncodableValue(lenovo);
+  if (!battery) return reading;  // Does not reliably identify a single pack.
+  if (battery->manufacture) {
+    const auto& d = *battery->manufacture;
+    reading[EncodableValue("year")] = EncodableValue(static_cast<int>(d.Year));
+    reading[EncodableValue("month")] = EncodableValue(static_cast<int>(d.Month));
+    reading[EncodableValue("day")] = EncodableValue(static_cast<int>(d.Day));
+  }
+  if (lenovo) {
+    const auto dates = ReadLenovoBatteryDates();
+    if (dates) {
+      reading[EncodableValue("manufacturePacked")] =
+          EncodableValue(static_cast<int>(dates->manufactured));
+      reading[EncodableValue("firstUsePacked")] =
+          EncodableValue(static_cast<int>(dates->first_use));
+    }
+  }
+  return reading;
+}
+
 // Documented DC power modes. Resolve exports dynamically so Windows 10
 // and builds without these Windows 11 APIs can still start the app.
 constexpr GUID kEfficiency = {0x961cc777, 0x2547, 0x4f9d,
@@ -208,17 +283,8 @@ std::unique_ptr<flutter::MethodChannel<EncodableValue>> RegisterBatteryMetrics(
       messenger, "battery_checker/windows_metrics",
       &flutter::StandardMethodCodec::GetInstance());
   channel->SetMethodCallHandler([](const auto& call, auto result) {
-    if (call.method_name() == "manufactureDate") {
-      const auto date = ReadManufactureDate();
-      if (!date) {
-        result->Success();
-      } else {
-        result->Success(EncodableValue(EncodableMap{
-            {EncodableValue("year"), EncodableValue(static_cast<int>(date->Year))},
-            {EncodableValue("month"), EncodableValue(static_cast<int>(date->Month))},
-            {EncodableValue("day"), EncodableValue(static_cast<int>(date->Day))},
-        }));
-      }
+    if (call.method_name() == "batteryDates") {
+      result->Success(EncodableValue(CollectBatteryDates()));
     } else if (call.method_name() == "powerStatus") {
       SYSTEM_POWER_STATUS status{};
       if (!GetSystemPowerStatus(&status)) {

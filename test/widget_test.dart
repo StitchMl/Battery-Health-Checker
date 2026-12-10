@@ -145,4 +145,38 @@ void main() {
     expect(await repository.isHighAlertEnabled(), isTrue);
     expect(find.text('20% / 80% reminders enabled'), findsOneWidget);
   });
+
+  testWidgets('labels the Lenovo date as battery first use, not PC power-on', (
+    tester,
+  ) async {
+    final provider = _ReadOnlyBattery(
+      BatteryInfo(
+        level: 76,
+        isCharging: false,
+        designCapacityMwh: 57000,
+        fullChargeCapacityMwh: 51000,
+        manufactureDate: DateTime(2025, 6, 26),
+        batteryFirstUseDate: DateTime(2026, 9, 15),
+        lenovoBatteryDates: true,
+        manufactureFromLenovo: true,
+      ),
+    );
+    addTearDown(provider.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: BatteryScreen(batteryProvider: provider, isActive: false),
+        ),
+      ),
+    );
+    final row = find.text('Battery first use (Lenovo)');
+    await tester.ensureVisible(row);
+    expect(row, findsOneWidget);
+    expect(find.text('09/15/2026'), findsOneWidget);
+    expect(
+      find.textContaining('not the computer’s first power-on'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
 }
