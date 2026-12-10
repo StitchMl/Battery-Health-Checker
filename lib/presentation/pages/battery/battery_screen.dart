@@ -140,21 +140,23 @@ class _BatteryContent extends StatelessWidget {
                             : (isDark ? Colors.white54 : Colors.black45),
                       ),
                       const SizedBox(width: 6),
-                      Text(
-                        AppStrings.tr(
-                          info.isCharging
-                              ? 'charging'
-                              : plugged == true
-                              ? 'care_plugged_not_charging'
-                              : plugged == false
-                              ? 'care_on_battery'
-                              : 'discharging',
-                        ),
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: info.isCharging
-                              ? AppColors.primary
-                              : (isDark ? Colors.white54 : Colors.black45),
+                      Flexible(
+                        child: Text(
+                          AppStrings.tr(
+                            info.isCharging
+                                ? 'charging'
+                                : plugged == true
+                                ? 'care_plugged_not_charging'
+                                : plugged == false
+                                ? 'care_on_battery'
+                                : 'discharging',
+                          ),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: info.isCharging
+                                ? AppColors.primary
+                                : (isDark ? Colors.white54 : Colors.black45),
+                          ),
                         ),
                       ),
                     ],

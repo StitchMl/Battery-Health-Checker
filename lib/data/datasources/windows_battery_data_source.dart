@@ -53,13 +53,13 @@ class WindowsBatteryDataSource {
 
     final report = _cachedReport!;
     final power = await _readPower();
-    final plugged = power?['plugged'];
+    final plugged = power?['plugged'] as bool?;
     final saver = power?['saver'];
     final runtime = power?['seconds'];
     return BatteryInfo(
       level: level,
       isCharging: power?['charging'] as bool? ?? isCharging,
-      isPluggedIn: plugged as bool?,
+      isPluggedIn: plugged,
       energySaver: saver as bool?,
       history: report.history,
       designCapacityMwh: report.designCapacity,
@@ -72,7 +72,7 @@ class WindowsBatteryDataSource {
       manufactureDate: _manufactureDate,
       runtimeMinutes: BatteryInsights.runtimeMinutes(
         runtime as int?,
-        plugged as bool? ?? isCharging,
+        plugged ?? isCharging,
       ),
     );
   }
