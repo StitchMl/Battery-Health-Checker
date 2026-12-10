@@ -80,6 +80,7 @@ class _HomePageState extends State<HomePage> {
     themeProvider: widget.themeProvider,
     alertsProvider: widget.alertsProvider,
     updateProvider: widget.updateProvider,
+    onLocaleChanged: widget.trayService.refreshLanguage,
   );
 
   /// Returns the active screen for the current tab.

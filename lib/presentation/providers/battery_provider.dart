@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/l10n/app_strings.dart';
 import '../../core/services/windows_notification_service.dart';
 import '../../data/datasources/windows_battery_data_source.dart';
 import '../../domain/entities/battery_alert_gate.dart';
@@ -134,20 +135,21 @@ class BatteryProvider extends ChangeNotifier {
     } on NoBatteryException {
       _isNoBattery = true;
       _isVirtualBattery = false;
-      _errorMessage = 'No battery detected';
+      _errorMessage = AppStrings.tr('error_no_battery');
       // No point in polling when there is no battery.
       stopPeriodicRefresh();
     } on VirtualBatteryException {
       _isVirtualBattery = true;
       _isNoBattery = false;
-      _errorMessage = 'Virtual battery detected';
+      _errorMessage = AppStrings.tr('error_virtual_battery');
       // Virtual batteries don't change — stop polling.
       stopPeriodicRefresh();
     } on BatteryReportException catch (e) {
-      _errorMessage = e.message;
+      debugPrint(e.message);
+      _errorMessage = AppStrings.tr('error_report_failed');
     } catch (e) {
       debugPrint('Failed to fetch battery info: $e');
-      _errorMessage = e.toString();
+      _errorMessage = AppStrings.tr('error_battery');
     } finally {
       _fetchInProgress = false;
       _isLoading = false;

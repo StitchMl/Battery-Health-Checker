@@ -33,7 +33,7 @@
 | 🔔 **Smart Alerts** | Configurable low/high battery notifications via Windows toast |
 | 🖥️ **System Tray** | Minimize to tray to keep monitoring in the background |
 | 🚀 **Start with Windows** | Auto-launch at login via the Windows Registry |
-| 🌍 **Multi-language** | English, Arabic, and Spanish |
+| 🌍 **Multi-language** | English, Arabic, Spanish, and Italian |
 | 🎨 **Themes** | Light, dark, and system-follow modes |
 | 🔄 **Auto-update Check** | Checks GitHub Releases for new versions on startup |
 
@@ -48,7 +48,7 @@
 - **Practical advice:** charge limits and Smart Charging if available, Energy Saver at low charge, and heat avoidance. Technical identifiers are in a collapsed section. Alerts, startup, tray behavior and settings are unchanged. Usage guidance follows [Microsoft’s battery care advice](https://support.microsoft.com/en-us/windows/experience/power-battery/caring-for-your-battery-in-windows).
 
 - **Insights:** See charge and measured AC intervals for 24 hours or seven days, a separate Windows capacity trend, and live battery watts when the driver reports them. The recent history is local. Smart alerts use observed habits and do not interrupt charging or modify power settings.
-- **Diagnostics:** Generate and open the Windows battery report or a three-day SleepStudy. SleepStudy depends on Windows hardware support and permissions. Enable Minimize to Tray and Start with Windows in Settings to keep monitoring while the window is closed and resume at sign-in.
+- **Diagnostics:** Generate and open the Windows battery report or a three-day SleepStudy. SleepStudy depends on Windows hardware support and permissions. Enable Minimize to Tray and Start with Windows in Alerts to keep monitoring while the window is closed and resume at sign-in.
 
 ### Update on Windows
 

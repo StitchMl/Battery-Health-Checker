@@ -5,11 +5,14 @@ import 'package:flutter/widgets.dart';
 import 'package:system_tray/system_tray.dart';
 import 'package:window_manager/window_manager.dart';
 
+import '../l10n/app_strings.dart';
+
 /// Service for managing the Windows system tray icon
 /// and context menu.
 class TrayService {
   final SystemTray _tray = SystemTray();
   bool _initialized = false;
+  final _menuLabels = <String, MenuItemLabel>{};
 
   VoidCallback? onShowWindow;
   VoidCallback? onCheckBattery;
@@ -29,14 +32,20 @@ class TrayService {
       );
 
       final menu = Menu();
+      MenuItemLabel item(String key, void Function() action) {
+        final label = MenuItemLabel(
+          label: AppStrings.tr(key),
+          onClicked: (_) => action(),
+        );
+        _menuLabels[key] = label;
+        return label;
+      }
+
       await menu.buildFrom([
-        MenuItemLabel(label: 'Show', onClicked: (_) => _handleShow()),
-        MenuItemLabel(
-          label: 'Check Battery',
-          onClicked: (_) => onCheckBattery?.call(),
-        ),
+        item('tray_show', _handleShow),
+        item('tray_check', () => onCheckBattery?.call()),
         MenuSeparator(),
-        MenuItemLabel(label: 'Exit', onClicked: (_) => _handleExit()),
+        item('tray_exit', _handleExit),
       ]);
       await _tray.setContextMenu(menu);
 
@@ -53,6 +62,19 @@ class TrayService {
     } catch (e) {
       debugPrint('System tray init failed: $e');
       // Tray is not critical — app works without it.
+    }
+  }
+
+  /// Applies a newly selected language without recreating the tray icon.
+  Future<void> refreshLanguage() async {
+    if (!_initialized) return;
+    try {
+      await Future.wait([
+        for (final entry in _menuLabels.entries)
+          entry.value.setLabel(AppStrings.tr(entry.key)),
+      ]);
+    } catch (error) {
+      debugPrint('Tray language update failed: ${error.runtimeType}');
     }
   }
 

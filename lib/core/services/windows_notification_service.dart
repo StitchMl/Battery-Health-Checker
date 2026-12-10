@@ -30,10 +30,12 @@ class WindowsNotificationService {
   /// Shows a low battery warning notification.
   Future<void> showLowBatteryAlert({required int level}) async {
     final notification = LocalNotification(
-      title: 'Low Battery Warning',
-      body:
-          'Battery is at $level%. '
-          'Please connect your charger.',
+      title: AppStrings.tr('low_battery_notification_title'),
+      body: AppStrings.trWithParam(
+        'low_battery_notification_body',
+        'level',
+        level.toString(),
+      ),
     );
     await _showNotification(notification);
   }
@@ -67,10 +69,8 @@ class WindowsNotificationService {
   /// available for download.
   Future<void> showUpdateNotification({required String version}) async {
     final notification = LocalNotification(
-      title: 'Update Available',
-      body:
-          'Battery Checker v$version is now available. '
-          'Open the app to download.',
+      title: AppStrings.tr('update_available'),
+      body: AppStrings.trWithParam('update_new_version', 'version', version),
     );
     await _showNotification(notification);
   }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -211,6 +212,9 @@ class _BatteryCheckerAppState extends State<BatteryCheckerApp>
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           title: AppConstants.appName,
+          locale: AppStrings.currentLocale,
+          supportedLocales: AppStrings.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
           themeMode: widget.themeProvider.themeMode,

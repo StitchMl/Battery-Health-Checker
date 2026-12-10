@@ -42,11 +42,7 @@ void main() {
 
     group('trWithParam', () {
       test('replaces single parameter', () {
-        final result = AppStrings.trWithParam(
-          'version',
-          'version',
-          '2.0.0',
-        );
+        final result = AppStrings.trWithParam('version', 'version', '2.0.0');
 
         expect(result, 'Version 2.0.0');
       });
@@ -73,6 +69,27 @@ void main() {
     });
 
     group('locale management', () {
+      test(
+        'Italian is selectable and survives reloading preferences',
+        () async {
+          expect(AppStrings.supportedLocales, contains(const Locale('it')));
+          expect(AppStrings.localeNames['it'], 'Italiano');
+          await AppStrings.setLocale(const Locale('it'));
+          await AppStrings.init();
+          expect(AppStrings.currentLocale, const Locale('it'));
+          expect(AppStrings.tr('settings'), 'Impostazioni');
+          expect(
+            AppStrings.tr('insight_battery_report'),
+            'Report della batteria',
+          );
+          expect(AppStrings.tr('tray_exit'), 'Esci');
+          expect(
+            AppStrings.trWithParam('low_battery_desc', 'value', '20'),
+            contains('20%'),
+          );
+        },
+      );
+
       test('defaults to English locale', () {
         expect(AppStrings.currentLocale.languageCode, 'en');
       });
@@ -125,16 +142,16 @@ void main() {
     });
 
     group('supportedLocales', () {
-      test('contains exactly 3 locales', () {
-        expect(AppStrings.supportedLocales, hasLength(3));
+      test('contains exactly 4 locales', () {
+        expect(AppStrings.supportedLocales, hasLength(4));
       });
 
-      test('includes en, ar, es', () {
+      test('includes en, ar, es, it', () {
         final codes = AppStrings.supportedLocales
             .map((l) => l.languageCode)
             .toList();
 
-        expect(codes, containsAll(['en', 'ar', 'es']));
+        expect(codes, containsAll(['en', 'ar', 'es', 'it']));
       });
     });
 

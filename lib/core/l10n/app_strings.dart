@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../constants/app_constants.dart';
+import 'app_strings_it.dart';
 
-/// Lightweight localization system supporting EN, AR, ES.
+/// Lightweight localization system supporting EN, AR, ES and IT.
 ///
 /// Uses a simple map-based approach instead of the
 /// heavyweight `easy_localization` package.
@@ -20,12 +21,14 @@ class AppStrings {
     Locale('en'),
     Locale('ar'),
     Locale('es'),
+    Locale('it'),
   ];
 
   static const Map<String, String> localeNames = {
     'en': 'English',
     'ar': 'العربية',
     'es': 'Español',
+    'it': 'Italiano',
   };
 
   static late SharedPreferences _prefs;
@@ -63,6 +66,7 @@ class AppStrings {
     'en': _en,
     'ar': _ar,
     'es': _es,
+    'it': italianAppStrings,
   };
 
   static const Map<String, String> _en = {
@@ -87,7 +91,7 @@ class AppStrings {
     'insight_smart_help':
         'Alert for sustained unusual drain or repeated long periods plugged in at 90% or more.',
     'insight_tray_help':
-        'To keep monitoring with the window closed, turn on Minimize to tray in Settings. Enable Start with Windows to resume at sign-in.',
+        'To keep monitoring with the window closed, turn on Minimize to Tray in Alerts. Enable Start with Windows to resume at sign-in.',
     'insight_save_failed': 'Could not save your alert preference.',
     'insight_diagnostics': 'Windows diagnostics',
     'insight_diagnostics_help':

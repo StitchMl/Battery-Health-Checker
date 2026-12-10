@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show DateFormat;
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_strings.dart';
@@ -97,8 +97,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
       1,
       (limit, p) => math.max(limit, math.max(p.fullMwh, p.designMwh)),
     );
-    final timeFormat = _week ? DateFormat.MMMd() : DateFormat('MMM d, HH:mm');
-    final dateFormat = DateFormat.yMMMd();
+    final local = MaterialLocalizations.of(context);
+    final localeName = Localizations.localeOf(context).toLanguageTag();
+    final number = NumberFormat('0.0', localeName);
+    String dateLabel(DateTime value) => _week
+        ? local.formatShortDate(value)
+        : '${local.formatShortDate(value)} · '
+              '${local.formatTimeOfDay(TimeOfDay.fromDateTime(value), alwaysUse24HourFormat: true)}';
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
@@ -112,7 +117,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             leading: const Icon(Icons.bolt_outlined),
             title: Text(_tr(power > 0 ? 'charge_power' : 'discharge_power')),
             trailing: Text(
-              '${(power.abs() / 1000).toStringAsFixed(1)} W',
+              '${number.format(power.abs() / 1000)} W',
               style: theme.textTheme.titleLarge,
             ),
           ),
@@ -137,8 +142,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
               description: '${_tr('charge')}: ${points.last.level}%',
               topLabel: '100%',
               bottomLabel: '0%',
-              startLabel: timeFormat.format(from),
-              endLabel: timeFormat.format(now),
+              startLabel: dateLabel(from),
+              endLabel: dateLabel(now),
               values: [
                 for (final p in points)
                   _GraphPoint(
@@ -174,10 +179,10 @@ class _InsightsScreenState extends State<InsightsScreen> {
           else ...[
             _Chart(
               description: _tr('capacity'),
-              topLabel: '${(capacityCeiling / 1000).toStringAsFixed(1)} Wh',
+              topLabel: '${number.format(capacityCeiling / 1000)} Wh',
               bottomLabel: '0 Wh',
-              startLabel: dateFormat.format(capacity.first.date),
-              endLabel: dateFormat.format(capacity.last.date),
+              startLabel: local.formatShortDate(capacity.first.date),
+              endLabel: local.formatShortDate(capacity.last.date),
               values: [
                 for (final p in capacity)
                   _GraphPoint(

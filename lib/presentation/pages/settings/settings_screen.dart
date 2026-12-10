@@ -17,12 +17,14 @@ class SettingsScreen extends StatelessWidget {
   final ThemeProvider themeProvider;
   final AlertsProvider alertsProvider;
   final UpdateProvider updateProvider;
+  final Future<void> Function()? onLocaleChanged;
 
   const SettingsScreen({
     super.key,
     required this.themeProvider,
     required this.alertsProvider,
     required this.updateProvider,
+    this.onLocaleChanged,
   });
 
   @override
@@ -245,7 +247,8 @@ class SettingsScreen extends StatelessWidget {
                 // Rebuild the whole app to apply new
                 // locale. We notify via themeProvider
                 // as a simple trigger.
-                themeProvider.setThemeMode(themeProvider.themeMode);
+                await themeProvider.setThemeMode(themeProvider.themeMode);
+                await onLocaleChanged?.call();
               },
             );
           }).toList(),
