@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/services/battery_power_optimizer.dart';
+import '../../../core/services/windows_computer_history.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../domain/entities/battery_info.dart';
@@ -11,6 +12,7 @@ import '../../../domain/entities/battery_insights.dart';
 import '../../providers/battery_provider.dart';
 import '../../providers/alerts_provider.dart';
 import 'battery_care_card.dart';
+import 'computer_history_card.dart';
 import '../../widgets/battery_info_row.dart';
 import '../../widgets/wave_battery_indicator.dart';
 
@@ -23,6 +25,7 @@ class BatteryScreen extends StatelessWidget {
   final AlertsProvider? alertsProvider;
   final VoidCallback? openAlerts;
   final BatteryPowerOptimizer? powerOptimizer;
+  final Future<ComputerHistory>? computerHistory;
 
   /// Whether the wave animation should be active.
   final bool isActive;
@@ -33,6 +36,7 @@ class BatteryScreen extends StatelessWidget {
     this.alertsProvider,
     this.openAlerts,
     this.powerOptimizer,
+    this.computerHistory,
     this.isActive = true,
   });
 
@@ -63,6 +67,7 @@ class BatteryScreen extends StatelessWidget {
           info: info,
           alerts: alertsProvider,
           powerOptimizer: powerOptimizer,
+          computerHistory: computerHistory,
           openAlerts: openAlerts,
           onRefresh: () => batteryProvider.refresh(),
           isRefreshing: batteryProvider.isLoading,
@@ -78,6 +83,7 @@ class _BatteryContent extends StatelessWidget {
   final AlertsProvider? alerts;
   final VoidCallback? openAlerts;
   final BatteryPowerOptimizer? powerOptimizer;
+  final Future<ComputerHistory>? computerHistory;
   final VoidCallback onRefresh;
   final bool isRefreshing;
   final bool isActive;
@@ -87,6 +93,7 @@ class _BatteryContent extends StatelessWidget {
     this.alerts,
     this.openAlerts,
     this.powerOptimizer,
+    this.computerHistory,
     required this.onRefresh,
     required this.isRefreshing,
     this.isActive = true,
@@ -332,7 +339,7 @@ class _BatteryContent extends StatelessWidget {
                               ? unknown
                               : MaterialLocalizations.of(
                                   context,
-                                ).formatMediumDate(manufacture),
+                                ).formatCompactDate(manufacture),
                         ),
                         if (months != null)
                           BatteryInfoRow(
@@ -356,7 +363,7 @@ class _BatteryContent extends StatelessWidget {
                             label: AppStrings.tr('care_first_record'),
                             value: MaterialLocalizations.of(
                               context,
-                            ).formatMediumDate(history.first.date),
+                            ).formatCompactDate(history.first.date),
                           ),
                           Text(AppStrings.tr('care_history_explanation')),
                           ExpansionTile(
@@ -369,7 +376,7 @@ class _BatteryContent extends StatelessWidget {
                                   iconColor: AppColors.iconCyan,
                                   label: MaterialLocalizations.of(
                                     context,
-                                  ).formatMediumDate(sample.date),
+                                  ).formatCompactDate(sample.date),
                                   value: BatteryInfo.formatCapacity(
                                     sample.fullMwh,
                                   ),
@@ -388,6 +395,13 @@ class _BatteryContent extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
+                  if (computerHistory case final reading?) ...[
+                    ComputerHistoryCard(
+                      history: reading,
+                      firstCapacityPeriod: history.firstOrNull?.date,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   GlassCard(
                     child: ExpansionTile(
                       tilePadding: EdgeInsets.zero,

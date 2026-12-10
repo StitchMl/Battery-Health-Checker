@@ -8,6 +8,7 @@ import '../../../core/l10n/app_strings.dart';
 import '../../../core/services/battery_diagnostics.dart';
 import '../../../domain/entities/battery_monitor.dart';
 import '../../providers/battery_provider.dart';
+import 'sleep_study_admin_help.dart';
 
 class InsightsScreen extends StatefulWidget {
   final BatteryProvider provider;
@@ -25,6 +26,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
   BatteryDiagnostic? _busy;
   String? _diagnosticStatus;
   Uri? _lastReport;
+  bool _offerAdminHelp = false;
 
   Future<void> _openReport(BatteryDiagnostic kind) async {
     if (_busy != null) return;
@@ -32,6 +34,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
       _busy = kind;
       _diagnosticStatus = null;
       _lastReport = null;
+      _offerAdminHelp = false;
     });
     try {
       final file = await _diagnostics.generate(kind);
@@ -54,7 +57,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
           'sleep_unavailable',
         _ => 'report_failed',
       };
-      setState(() => _diagnosticStatus = _tr(key));
+      setState(() {
+        _diagnosticStatus = _tr(key);
+        _offerAdminHelp =
+            kind == BatteryDiagnostic.sleep &&
+            (error.reason == DiagnosticFailure.command ||
+                error.reason == DiagnosticFailure.noReport);
+      });
     } catch (_) {
       if (mounted) {
         setState(
@@ -246,6 +255,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
             const SizedBox(height: 8),
             Semantics(liveRegion: true, child: Text(message)),
           ],
+          if (_offerAdminHelp) SleepStudyAdminHelp(diagnostics: _diagnostics),
           if (_lastReport case final report?)
             SelectableText(
               report.toFilePath(windows: true),

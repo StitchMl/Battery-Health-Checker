@@ -9,6 +9,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/services/battery_power_optimizer.dart';
+import '../../core/services/windows_computer_history.dart';
 import '../../core/services/tray_service.dart';
 import '../../core/theme/theme_provider.dart';
 import '../providers/alerts_provider.dart';
@@ -30,6 +31,7 @@ import 'insights/insights_screen.dart';
 class HomePage extends StatefulWidget {
   final ThemeProvider themeProvider;
   final BatteryPowerOptimizer? powerOptimizer;
+  final Future<ComputerHistory>? computerHistory;
   final BatteryProvider batteryProvider;
   final AlertsProvider alertsProvider;
   final TrayService trayService;
@@ -39,6 +41,7 @@ class HomePage extends StatefulWidget {
     super.key,
     required this.themeProvider,
     this.powerOptimizer,
+    this.computerHistory,
     required this.batteryProvider,
     required this.alertsProvider,
     required this.trayService,
@@ -94,6 +97,7 @@ class _HomePageState extends State<HomePage> {
       0 => BatteryScreen(
         batteryProvider: widget.batteryProvider,
         powerOptimizer: widget.powerOptimizer,
+        computerHistory: widget.computerHistory,
         alertsProvider: widget.alertsProvider,
         openAlerts: () => setState(() => _currentIndex = 1),
         isActive: true,

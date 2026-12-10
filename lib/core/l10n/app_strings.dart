@@ -70,6 +70,26 @@ class AppStrings {
   };
 
   static const Map<String, String> _en = {
+    'pc_history': 'PC history',
+    'pc_first_power_on': 'First physical power-on',
+    'pc_not_verifiable': 'Not verifiable in Windows',
+    'pc_first_recorded_boot': 'Earliest Windows startup in the log',
+    'pc_windows_install': 'Current Windows installation',
+    'pc_battery_period': 'Start of the oldest battery report period',
+    'pc_dates_checking': 'Checking…',
+    'pc_history_note':
+        'Logs may have been cleared or reset. These dates do not establish the computer’s first physical power-on.',
+    'sleep_admin_button': 'Copy command and open PowerShell as administrator',
+    'sleep_paste':
+        'In PowerShell, paste the command and press Enter. Then return here to open the saved report.',
+    'sleep_open_manually':
+        'Open PowerShell as administrator manually if needed, then copy and paste the command shown here.',
+    'sleep_open_report': 'Open saved SleepStudy report',
+    'sleep_waiting':
+        'The report is not ready. Finish the command in PowerShell first.',
+    'sleep_opened': 'SleepStudy report opened.',
+    'sleep_open_failed': 'Could not open the saved report.',
+    'sleep_prepare_failed': 'Could not prepare the command for PowerShell.',
     'power_current': 'Battery power mode: {mode}',
     'power_mode_efficiency': 'Best power efficiency',
     'power_mode_balanced': 'Balanced',

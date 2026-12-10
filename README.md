@@ -52,6 +52,8 @@
 
 - **Optimize on battery:** On compatible Windows 11 devices, set the built-in Best Power Efficiency mode for battery use only. Restore returns to the previous mode if it has not been changed in Windows. This is manual, does not close apps, and does not change the mode while plugged in. Start with Windows remains an optional, non-elevated setting.
 
+- **Earliest retained PC dates:** See the oldest Windows startup event still in the system log and the installation date separately. Neither proves the first physical power-on. Dates include the year. On a PC that requires administrator approval for SleepStudy, the app can copy the command and open the Windows console as administrator for that report only.
+
 ### Update on Windows
 
 Download the Windows x64 portable ZIP from [this fork's releases](https://github.com/StitchMl/Battery-Health-Checker/releases/latest), not from the upstream app's update prompt. Close the old version completely, including its notification-area icon. Extract the entire ZIP into a new folder and run `battery_checker.exe` from there; it needs the bundled DLLs and `data` folder. Create a new shortcut if you use one. The portable ZIP does not replace an existing Setup installation or require uninstalling it first. If Windows reports missing Microsoft Visual C++ libraries, install the [official x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe).

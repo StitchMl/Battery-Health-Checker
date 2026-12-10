@@ -11,6 +11,7 @@ import 'core/services/battery_power_optimizer.dart';
 import 'core/services/tray_service.dart';
 import 'core/services/update_service.dart';
 import 'core/services/windows_notification_service.dart';
+import 'core/services/windows_computer_history.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_provider.dart';
 import 'data/datasources/windows_battery_data_source.dart';
@@ -109,6 +110,7 @@ Future<void> main(List<String> args) async {
     BatteryCheckerApp(
       themeProvider: themeProvider,
       powerOptimizer: BatteryPowerOptimizer(prefs: prefs),
+      computerHistory: WindowsComputerHistory.load(),
       batteryProvider: batteryProvider,
       alertsProvider: alertsProvider,
       trayService: trayService,
@@ -122,6 +124,7 @@ Future<void> main(List<String> args) async {
 class BatteryCheckerApp extends StatefulWidget {
   final ThemeProvider themeProvider;
   final BatteryPowerOptimizer? powerOptimizer;
+  final Future<ComputerHistory>? computerHistory;
   final BatteryProvider batteryProvider;
   final AlertsProvider alertsProvider;
   final TrayService trayService;
@@ -132,6 +135,7 @@ class BatteryCheckerApp extends StatefulWidget {
     super.key,
     required this.themeProvider,
     this.powerOptimizer,
+    this.computerHistory,
     required this.batteryProvider,
     required this.alertsProvider,
     required this.trayService,
@@ -227,6 +231,7 @@ class _BatteryCheckerAppState extends State<BatteryCheckerApp>
             child: HomePage(
               themeProvider: widget.themeProvider,
               powerOptimizer: widget.powerOptimizer,
+              computerHistory: widget.computerHistory,
               batteryProvider: widget.batteryProvider,
               alertsProvider: widget.alertsProvider,
               trayService: widget.trayService,

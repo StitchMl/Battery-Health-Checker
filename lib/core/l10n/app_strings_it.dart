@@ -1,5 +1,25 @@
 // Italian interface copy. Keep keys and placeholders in sync with the English defaults.
 const italianAppStrings = <String, String>{
+  'pc_history': 'Prime tracce del PC',
+  'pc_first_power_on': 'Prima accensione fisica',
+  'pc_not_verifiable': 'Non verificabile da Windows',
+  'pc_first_recorded_boot': 'Primo avvio nel registro di Windows',
+  'pc_windows_install': 'Installazione di Windows attuale',
+  'pc_battery_period': 'Inizio del primo periodo nel report batteria',
+  'pc_dates_checking': 'Verifica in corso…',
+  'pc_history_note':
+      'I registri possono essere stati cancellati o ripartire dopo una reinstallazione. Queste date non provano la prima accensione fisica del PC.',
+  'sleep_admin_button': 'Copia comando e apri PowerShell come amministratore',
+  'sleep_paste':
+      'In PowerShell, incolla il comando e premi Invio. Poi torna qui per aprire il report salvato.',
+  'sleep_open_manually':
+      'Se necessario, apri PowerShell come amministratore, poi copia e incolla il comando qui sopra.',
+  'sleep_open_report': 'Apri il report SleepStudy salvato',
+  'sleep_waiting':
+      'Il report non è ancora pronto. Aspetta che il comando finisca in PowerShell.',
+  'sleep_opened': 'Report SleepStudy aperto.',
+  'sleep_open_failed': 'Impossibile aprire il report salvato.',
+  'sleep_prepare_failed': 'Impossibile preparare il comando per PowerShell.',
   'power_current': 'Modalità su batteria: {mode}',
   'power_mode_efficiency': 'Massima efficienza energetica',
   'power_mode_balanced': 'Bilanciata',

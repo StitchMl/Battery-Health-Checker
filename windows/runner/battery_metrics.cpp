@@ -1,6 +1,7 @@
 #include "battery_metrics.h"
 
 #include <windows.h>
+#include <shellapi.h>
 #include <setupapi.h>
 #include <poclass.h>
 #include <powrprof.h>
@@ -186,6 +187,19 @@ const char* SetBatteryMode(const EncodableValue* arguments) {
   return *target == updated ? "applied" : "changed";
 }
 
+// Open only the installed Windows console, with no supplied script, and
+// let Windows request consent. The Battery Checker process stays unprivileged.
+bool OpenAdminPowerShell() {
+  wchar_t directory[MAX_PATH] = {};
+  const UINT length = GetSystemDirectoryW(directory, MAX_PATH);
+  if (!length || length >= MAX_PATH) return false;
+  const std::wstring executable = std::wstring(directory, length) +
+      LR"(\WindowsPowerShell\v1.0\powershell.exe)";
+  const auto status = ShellExecuteW(nullptr, L"runas", executable.c_str(),
+                                    L"-NoProfile -NoLogo", directory, SW_SHOWNORMAL);
+  return reinterpret_cast<INT_PTR>(status) > 32;
+}
+
 }  // namespace
 
 std::unique_ptr<flutter::MethodChannel<EncodableValue>> RegisterBatteryMetrics(
@@ -249,6 +263,8 @@ std::unique_ptr<flutter::MethodChannel<EncodableValue>> RegisterBatteryMetrics(
       }
     } else if (call.method_name() == "setBatteryPowerMode") {
       result->Success(EncodableValue(SetBatteryMode(call.arguments())));
+    } else if (call.method_name() == "openAdminPowerShell") {
+      result->Success(EncodableValue(OpenAdminPowerShell()));
     } else {
       result->NotImplemented();
     }

@@ -52,4 +52,19 @@ void main() {
       expect(await scratch.list().length, 0);
     },
   );
+  test(
+    'manual SleepStudy makes a local target, not an elevated app copy',
+    () async {
+      final diagnostics = BatteryDiagnostics(
+        makeDirectory: () => scratch.createTemp("O'Brien-"),
+        run: (args) async => throw StateError('should not run a command'),
+      );
+      final manual = await diagnostics.prepareManualSleepStudy();
+      expect(manual.command, contains('powercfg.exe'));
+      expect(manual.command, contains('/sleepstudy /duration 3 /output '));
+      expect(manual.command, contains("O''Brien"));
+      expect(manual.report.path, endsWith('sleep-study.html'));
+      expect(await manual.report.exists(), isFalse);
+    },
+  );
 }

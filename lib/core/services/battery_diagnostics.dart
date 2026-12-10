@@ -11,6 +11,22 @@ final class DiagnosticException implements Exception {
   const DiagnosticException(this.reason, {this.exitCode});
 }
 
+/// A prepared command for the user to paste in an elevated system console.
+final class ManualSleepStudy {
+  final File report;
+  const ManualSleepStudy(this.report);
+
+  String get command {
+    final path = report.path.replaceAllMapped(
+      RegExp("['‘’‚‛]"),
+      (quote) => '${quote[0]}${quote[0]}',
+    );
+    const base =
+        r'& "$env:SystemRoot\System32\powercfg.exe" /sleepstudy /duration 3 /output';
+    return "$base '$path'";
+  }
+}
+
 final class BatteryDiagnostics {
   final Future<int> Function(List<String>) _run;
   final Future<Directory> Function() _makeDirectory;
@@ -23,6 +39,13 @@ final class BatteryDiagnostics {
            makeDirectory ??
            (() =>
                Directory.systemTemp.createTemp('battery-checker-diagnostic-'));
+
+  Future<ManualSleepStudy> prepareManualSleepStudy() async {
+    final directory = await _makeDirectory();
+    return ManualSleepStudy(
+      File('${directory.path}${Platform.pathSeparator}sleep-study.html'),
+    );
+  }
 
   Future<File> generate(BatteryDiagnostic kind) async {
     final directory = await _makeDirectory();
