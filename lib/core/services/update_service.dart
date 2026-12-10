@@ -37,7 +37,7 @@ class UpdateInfo {
 class UpdateService {
   static const String _apiUrl =
       'https://api.github.com/repos/'
-      'LotfiBoukhemerra/Battery-Health-Checker/'
+      'StitchMl/Battery-Health-Checker/'
       'releases/latest';
 
   /// Checks for the latest release on GitHub.

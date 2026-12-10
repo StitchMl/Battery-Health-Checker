@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:html/parser.dart' as html_parser;
 
 import '../../domain/entities/battery_info.dart';
+import '../../domain/entities/battery_insights.dart';
 
 /// Data source that retrieves battery information on
 /// Windows by running `powercfg /batteryreport` and
@@ -18,6 +19,8 @@ class WindowsBatteryDataSource {
   /// Cached report data so we don't re-run powercfg
   /// on every periodic refresh.
   _ReportData? _cachedReport;
+  DateTime? _manufactureDate;
+  static const _metrics = MethodChannel('battery_checker/windows_metrics');
 
   /// Fetches battery info, combining real-time level
   /// with cached or fresh report data.
@@ -30,6 +33,7 @@ class WindowsBatteryDataSource {
     // without a battery.
     if (_cachedReport == null || forceRefreshReport) {
       _cachedReport = await _parseBatteryReport();
+      _manufactureDate = await _readManufactureDate();
     }
 
     // Get real-time data from battery_plus.
@@ -46,6 +50,7 @@ class WindowsBatteryDataSource {
     }
 
     final report = _cachedReport!;
+    final runtime = isCharging ? null : await _readRuntime();
     return BatteryInfo(
       level: level,
       isCharging: isCharging,
@@ -56,48 +61,69 @@ class WindowsBatteryDataSource {
       serialNumber: report.serialNumber,
       chemistry: report.chemistry,
       cycleCount: report.cycleCount,
+      manufactureDate: _manufactureDate,
+      runtimeMinutes: BatteryInsights.runtimeMinutes(runtime, isCharging),
     );
   }
-  /// Runs `powercfg /batteryreport` and parses the
-  /// generated HTML file.
-  Future<_ReportData> _parseBatteryReport() async {
-    final tempDir = Directory.systemTemp;
-    final reportPath = '${tempDir.path}\\battery-report.html';
 
-    // Run powercfg — does NOT need admin privileges when
-    // specifying an output path in a writable directory.
-    final result = await Process.run('powercfg', [
-      '/batteryreport',
-      '/output',
-      reportPath,
-    ], runInShell: true);
-
-    if (result.exitCode != 0) {
-      final stderr = result.stderr.toString();
-      if (stderr.contains('no battery') ||
-          stderr.contains('not present') ||
-          result.stdout.toString().contains('no battery')) {
-        throw NoBatteryException();
-      }
-      throw BatteryReportException(
-        'powercfg failed (exit ${result.exitCode}): '
-        '${result.stderr}',
-      );
-    }
-
-    final file = File(reportPath);
-    if (!await file.exists()) {
-      throw BatteryReportException('Battery report file was not generated.');
-    }
-
-    final htmlContent = await file.readAsString();
-
-    // Clean up the temporary report file.
+  Future<DateTime?> _readManufactureDate() async {
     try {
-      await file.delete();
-    } catch (_) {}
+      final result = await _metrics.invokeMapMethod<String, int>(
+        'manufactureDate',
+      );
+      return BatteryInsights.manufactureDate(
+        result?['year'] ?? 0,
+        result?['month'] ?? 0,
+        result?['day'] ?? 0,
+        DateTime.now(),
+      );
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
 
-    return _parseHtml(htmlContent);
+  Future<int?> _readRuntime() async {
+    try {
+      return await _metrics.invokeMethod<int>('runtimeSeconds');
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  /// Runs powercfg in a dedicated temporary directory, removed after reading.
+  Future<_ReportData> _parseBatteryReport() async {
+    final temp = await Directory.systemTemp.createTemp('battery-checker-');
+    try {
+      final file = File('${temp.path}${Platform.pathSeparator}report.html');
+      final result = await Process.run('powercfg.exe', [
+        '/batteryreport',
+        '/output',
+        file.path,
+      ]);
+      if (result.exitCode != 0) {
+        final output = '${result.stderr} ${result.stdout}'.toLowerCase();
+        if (output.contains('no battery') || output.contains('not present')) {
+          throw NoBatteryException();
+        }
+        throw BatteryReportException(
+          'powercfg failed (exit ${result.exitCode}).',
+        );
+      }
+      if (!await file.exists()) {
+        throw BatteryReportException('Battery report file was not generated.');
+      }
+      return _parseHtml(await file.readAsString());
+    } finally {
+      try {
+        await temp.delete(recursive: true);
+      } on FileSystemException {
+        // A cleanup failure must not mask a useful reading or diagnostic.
+      }
+    }
   }
 
   /// Extracts battery metadata and capacity values from

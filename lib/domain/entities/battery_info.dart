@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
+import 'battery_insights.dart';
 
 /// Domain entity representing battery information
 /// for Windows desktop.
@@ -36,6 +37,15 @@ class BatteryInfo {
   /// Cycle count, if available.
   final String cycleCount;
 
+  /// Firmware-reported manufacture date, not the date of first use.
+  final DateTime? manufactureDate;
+
+  /// Estimated minutes left at the current usage, if reported by Windows.
+  final int? runtimeMinutes;
+
+  double? get wearPercent =>
+      BatteryInsights.wearPercent(designCapacityMwh, fullChargeCapacityMwh);
+
   const BatteryInfo({
     required this.level,
     required this.isCharging,
@@ -46,6 +56,8 @@ class BatteryInfo {
     this.serialNumber = 'Unknown',
     this.chemistry = 'Unknown',
     this.cycleCount = '-',
+    this.manufactureDate,
+    this.runtimeMinutes,
   });
 
   /// Computes battery health as a percentage.

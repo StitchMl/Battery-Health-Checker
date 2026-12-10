@@ -66,6 +66,29 @@ class AppStrings {
   };
 
   static const Map<String, String> _en = {
+    'age_years_months': '{years} yr {months} mo.',
+    'tip_wear':
+        'If battery life no longer meets your needs, run your PC maker’s battery diagnostics before deciding on replacement.',
+    'not_reported': 'Not reported',
+    'capacity_wear': 'Capacity loss',
+    'estimated_runtime': 'Time remaining (estimate)',
+    'runtime_unplugged': 'Available on battery power',
+    'runtime_value': '{h} h {m} min',
+    'battery_age_section': 'Battery age',
+    'manufactured': 'Manufactured',
+    'manufacture_age': 'Time since manufacture',
+    'age_months': '{months} mo.',
+    'manufacture_explanation':
+        'The date comes from the battery driver. It does not show when the battery was first used.',
+    'battery_usage_tips': 'Battery care',
+    'tip_low_current':
+        'Below 20%? Plug in when convenient and use Energy Saver if you need more time.',
+    'tip_desk':
+        'Often plugged in? Use your PC’s Smart Charging or a manufacturer charge limit, if available.',
+    'tip_discharging':
+        'For everyday use, aim for roughly 20–80% when practical. The runtime estimate changes with workload.',
+    'tip_heat': 'Avoid charging in high heat or with the vents covered.',
+    'technical_details': 'Technical details',
     'app_name': 'Battery Checker',
     'battery': 'Battery',
     'alerts': 'Alerts',
@@ -186,6 +209,29 @@ class AppStrings {
   };
 
   static const Map<String, String> _ar = {
+    'age_years_months': '{years} سنة و{months} شهر',
+    'tip_wear':
+        'إذا لم تعد مدة التشغيل كافية، شغّل تشخيص البطارية من الشركة المصنعة قبل التفكير في استبدالها.',
+    'not_reported': 'غير متاح',
+    'capacity_wear': 'فقدان السعة',
+    'estimated_runtime': 'الوقت المتبقي (تقديري)',
+    'runtime_unplugged': 'يتاح عند التشغيل بالبطارية',
+    'runtime_value': '{h} س {m} د',
+    'battery_age_section': 'عمر البطارية',
+    'manufactured': 'تاريخ التصنيع',
+    'manufacture_age': 'المدة منذ التصنيع',
+    'age_months': '{months} شهر',
+    'manufacture_explanation':
+        'يبلغ برنامج تشغيل البطارية عن هذا التاريخ، وهو ليس تاريخ أول استخدام.',
+    'battery_usage_tips': 'العناية بالبطارية',
+    'tip_low_current':
+        'إذا انخفض الشحن عن ٢٠٪، وصّل الشاحن عند الإمكان وفعّل توفير الطاقة عند الحاجة.',
+    'tip_desk':
+        'إذا كان الحاسوب موصولًا غالبًا، فعّل الشحن الذكي أو حد الشحن من الشركة المصنعة إن توفر.',
+    'tip_discharging':
+        'حافظ على شحن بين ٢٠٪ و٨٠٪ ما أمكن في الاستخدام اليومي. يتغير الوقت التقديري حسب الاستخدام.',
+    'tip_heat': 'تجنب الشحن في الحرارة العالية أو عند تغطية فتحات التهوية.',
+    'technical_details': 'التفاصيل التقنية',
     'app_name': 'فاحص البطارية',
     'battery': 'البطارية',
     'alerts': 'التنبيهات',
@@ -293,6 +339,29 @@ class AppStrings {
   };
 
   static const Map<String, String> _es = {
+    'age_years_months': '{years} a {months} meses',
+    'tip_wear':
+        'Si la autonomía ya no te alcanza, usa el diagnóstico del fabricante antes de decidir si cambias la batería.',
+    'not_reported': 'No disponible',
+    'capacity_wear': 'Pérdida de capacidad',
+    'estimated_runtime': 'Tiempo restante (estimado)',
+    'runtime_unplugged': 'Disponible cuando funciona con batería',
+    'runtime_value': '{h} h {m} min',
+    'battery_age_section': 'Antigüedad de la batería',
+    'manufactured': 'Fabricación',
+    'manufacture_age': 'Tiempo desde la fabricación',
+    'age_months': '{months} meses',
+    'manufacture_explanation':
+        'La fecha procede del controlador. No indica cuándo se usó la batería por primera vez.',
+    'battery_usage_tips': 'Cuidado de la batería',
+    'tip_low_current':
+        '¿Menos del 20 %? Conecta el cargador cuando puedas y activa el ahorro de energía si lo necesitas.',
+    'tip_desk':
+        'Si sueles dejarlo enchufado, activa la carga inteligente o el límite del fabricante, si está disponible.',
+    'tip_discharging':
+        'En el uso diario procura mantener la carga entre el 20 % y el 80 % cuando sea posible. La estimación depende del uso.',
+    'tip_heat': 'Evita cargar con calor excesivo o con las rejillas tapadas.',
+    'technical_details': 'Detalles técnicos',
     'app_name': 'Battery Checker',
     'battery': 'Batería',
     'alerts': 'Alertas',

@@ -37,6 +37,16 @@
 | 🎨 **Themes** | Light, dark, and system-follow modes |
 | 🔄 **Auto-update Check** | Checks GitHub Releases for new versions on startup |
 
+## Battery insights in this fork
+
+- **Battery age:** shows the firmware manufacture date and elapsed months since manufacture when Windows exposes a valid date for one unambiguous laptop battery. This is not the date of installation or first use.
+- **Wear and estimated runtime:** wear compares current and design capacity. Runtime is the Windows estimate while unplugged, not a promise or a prediction of useful battery life. Values that Windows does not report are shown as unavailable.
+- **Practical advice:** charge limits and Smart Charging if available, Energy Saver at low charge, and heat avoidance. Technical identifiers are in a collapsed section. Alerts, startup, tray behavior and settings are unchanged. Usage guidance follows [Microsoft’s battery care advice](https://support.microsoft.com/en-us/windows/experience/power-battery/caring-for-your-battery-in-windows).
+
+### Update on Windows
+
+Download the Windows x64 portable ZIP from [this fork's releases](https://github.com/StitchMl/Battery-Health-Checker/releases/latest), not from the upstream app's update prompt. Close the old version completely, including its notification-area icon. Extract the entire ZIP into a new folder and run `battery_checker.exe` from there; it needs the bundled DLLs and `data` folder. Create a new shortcut if you use one. The portable ZIP does not replace an existing Setup installation or require uninstalling it first. If Windows reports missing Microsoft Visual C++ libraries, install the [official x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+
 ## 📸 Screenshots
 
 
