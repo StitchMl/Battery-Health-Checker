@@ -120,16 +120,28 @@ std::unique_ptr<flutter::MethodChannel<EncodableValue>> RegisterBatteryMetrics(
             {EncodableValue("day"), EncodableValue(static_cast<int>(date->Day))},
         }));
       }
-    } else if (call.method_name() == "runtimeSeconds") {
+    } else if (call.method_name() == "powerStatus") {
       SYSTEM_POWER_STATUS status{};
-      if (GetSystemPowerStatus(&status) && status.ACLineStatus == 0 &&
-          status.BatteryFlag != 255 && (status.BatteryFlag & 128) == 0 &&
-          status.BatteryLifeTime != static_cast<DWORD>(-1)) {
-        result->Success(
-            EncodableValue(static_cast<int64_t>(status.BatteryLifeTime)));
-      } else {
+      if (!GetSystemPowerStatus(&status)) {
         result->Success();
+        return;
       }
+      EncodableMap reading;
+      if (status.ACLineStatus <= 1) {
+        reading[EncodableValue("plugged")] = EncodableValue(status.ACLineStatus == 1);
+      }
+      if (status.SystemStatusFlag <= 1) {
+        reading[EncodableValue("saver")] = EncodableValue(status.SystemStatusFlag == 1);
+      }
+      if (status.BatteryFlag != 255 && (status.BatteryFlag & 128) == 0) {
+        reading[EncodableValue("charging")] = EncodableValue((status.BatteryFlag & 8) != 0);
+        if (status.ACLineStatus == 0 &&
+            status.BatteryLifeTime != static_cast<DWORD>(-1)) {
+          reading[EncodableValue("seconds")] =
+              EncodableValue(static_cast<int64_t>(status.BatteryLifeTime));
+        }
+      }
+      result->Success(EncodableValue(reading));
     } else {
       result->NotImplemented();
     }

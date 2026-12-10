@@ -8,6 +8,8 @@ import '../../../core/widgets/glass_card.dart';
 import '../../../domain/entities/battery_info.dart';
 import '../../../domain/entities/battery_insights.dart';
 import '../../providers/battery_provider.dart';
+import '../../providers/alerts_provider.dart';
+import 'battery_care_card.dart';
 import '../../widgets/battery_info_row.dart';
 import '../../widgets/wave_battery_indicator.dart';
 
@@ -17,6 +19,8 @@ import '../../widgets/wave_battery_indicator.dart';
 /// battery details, and current charge information.
 class BatteryScreen extends StatelessWidget {
   final BatteryProvider batteryProvider;
+  final AlertsProvider? alertsProvider;
+  final VoidCallback? openAlerts;
 
   /// Whether the wave animation should be active.
   final bool isActive;
@@ -24,6 +28,8 @@ class BatteryScreen extends StatelessWidget {
   const BatteryScreen({
     super.key,
     required this.batteryProvider,
+    this.alertsProvider,
+    this.openAlerts,
     this.isActive = true,
   });
 
@@ -52,6 +58,8 @@ class BatteryScreen extends StatelessWidget {
 
         return _BatteryContent(
           info: info,
+          alerts: alertsProvider,
+          openAlerts: openAlerts,
           onRefresh: () => batteryProvider.refresh(),
           isRefreshing: batteryProvider.isLoading,
           isActive: isActive,
@@ -63,12 +71,16 @@ class BatteryScreen extends StatelessWidget {
 
 class _BatteryContent extends StatelessWidget {
   final BatteryInfo info;
+  final AlertsProvider? alerts;
+  final VoidCallback? openAlerts;
   final VoidCallback onRefresh;
   final bool isRefreshing;
   final bool isActive;
 
   const _BatteryContent({
     required this.info,
+    this.alerts,
+    this.openAlerts,
     required this.onRefresh,
     required this.isRefreshing,
     this.isActive = true,
@@ -80,6 +92,8 @@ class _BatteryContent extends StatelessWidget {
     final wear = info.wearPercent;
     final unknown = AppStrings.tr('not_reported');
     final manufacture = info.manufactureDate;
+    final plugged = info.isPluggedIn;
+    final history = info.history;
     final minutes = info.runtimeMinutes;
     final months = manufacture == null
         ? null
@@ -105,11 +119,11 @@ class _BatteryContent extends StatelessWidget {
                       color: isDark ? AppColors.darkText : AppColors.lightText,
                     ),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 18),
                   WaveBatteryIndicator(
                     level: info.level,
                     isCharging: info.isCharging,
-                    size: 180,
+                    size: 155,
                     isActive: isActive,
                   ),
                   const SizedBox(height: 24),
@@ -127,9 +141,15 @@ class _BatteryContent extends StatelessWidget {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        info.isCharging
-                            ? AppStrings.tr('charging')
-                            : AppStrings.tr('discharging'),
+                        AppStrings.tr(
+                          info.isCharging
+                              ? 'charging'
+                              : plugged == true
+                              ? 'care_plugged_not_charging'
+                              : plugged == false
+                              ? 'care_on_battery'
+                              : 'discharging',
+                        ),
                         style: TextStyle(
                           fontSize: 14,
                           color: info.isCharging
@@ -139,7 +159,7 @@ class _BatteryContent extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 18),
                   SizedBox(
                     width: 220,
                     child: OutlinedButton.icon(
@@ -167,6 +187,12 @@ class _BatteryContent extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 16),
+                  BatteryCareCard(
+                    battery: info,
+                    alerts: alerts,
+                    openAlerts: openAlerts,
                   ),
                 ],
               ),
@@ -268,7 +294,7 @@ class _BatteryContent extends StatelessWidget {
                           label: AppStrings.tr('estimated_runtime'),
                           value: minutes == null
                               ? AppStrings.tr(
-                                  info.isCharging
+                                  (plugged ?? info.isCharging)
                                       ? 'runtime_unplugged'
                                       : 'not_reported',
                                 )
@@ -299,51 +325,56 @@ class _BatteryContent extends StatelessWidget {
                                   context,
                                 ).formatMediumDate(manufacture),
                         ),
-                        BatteryInfoRow(
-                          icon: Icons.history,
-                          iconColor: AppColors.iconCyan,
-                          label: AppStrings.tr('manufacture_age'),
-                          value: months == null
-                              ? unknown
-                              : months < 12
-                              ? AppStrings.trWithParam(
-                                  'age_months',
-                                  'months',
-                                  '$months',
-                                )
-                              : AppStrings.tr('age_years_months')
-                                    .replaceAll('{years}', '${months ~/ 12}')
-                                    .replaceAll('{months}', '${months % 12}'),
-                        ),
-                        Text(AppStrings.tr('manufacture_explanation')),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  GlassCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _SectionHeader(
-                          title: AppStrings.tr('battery_usage_tips'),
-                          icon: Icons.tips_and_updates_outlined,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          AppStrings.tr(
-                            !info.isCharging && info.level <= 20
-                                ? 'tip_low_current'
-                                : info.isCharging
-                                ? 'tip_desk'
-                                : 'tip_discharging',
+                        if (months != null)
+                          BatteryInfoRow(
+                            icon: Icons.history,
+                            iconColor: AppColors.iconCyan,
+                            label: AppStrings.tr('manufacture_age'),
+                            value: months < 12
+                                ? AppStrings.trWithParam(
+                                    'age_months',
+                                    'months',
+                                    '$months',
+                                  )
+                                : AppStrings.tr('age_years_months')
+                                      .replaceAll('{years}', '${months ~/ 12}')
+                                      .replaceAll('{months}', '${months % 12}'),
                           ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(AppStrings.tr('tip_heat')),
-                        if (wear != null && wear >= 30) ...[
-                          const SizedBox(height: 8),
-                          Text(AppStrings.tr('tip_wear')),
-                        ],
+                        if (history.isNotEmpty) ...[
+                          BatteryInfoRow(
+                            icon: Icons.history,
+                            iconColor: AppColors.iconCyan,
+                            label: AppStrings.tr('care_first_record'),
+                            value: MaterialLocalizations.of(
+                              context,
+                            ).formatMediumDate(history.first.date),
+                          ),
+                          Text(AppStrings.tr('care_history_explanation')),
+                          ExpansionTile(
+                            tilePadding: EdgeInsets.zero,
+                            title: Text(AppStrings.tr('care_history')),
+                            children: [
+                              for (final sample in history.reversed.take(8))
+                                BatteryInfoRow(
+                                  icon: Icons.battery_std_outlined,
+                                  iconColor: AppColors.iconCyan,
+                                  label: MaterialLocalizations.of(
+                                    context,
+                                  ).formatMediumDate(sample.date),
+                                  value: BatteryInfo.formatCapacity(
+                                    sample.fullMwh,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ] else
+                          Text(
+                            AppStrings.tr(
+                              manufacture == null
+                                  ? 'care_date_unavailable'
+                                  : 'manufacture_explanation',
+                            ),
+                          ),
                       ],
                     ),
                   ),

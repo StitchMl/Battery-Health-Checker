@@ -65,6 +65,8 @@ class _HomePageState extends State<HomePage> {
     return switch (index) {
       0 => BatteryScreen(
         batteryProvider: widget.batteryProvider,
+        alertsProvider: widget.alertsProvider,
+        openAlerts: () => setState(() => _currentIndex = 1),
         isActive: true,
       ),
       1 => _alertsScreen,

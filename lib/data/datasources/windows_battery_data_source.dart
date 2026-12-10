@@ -6,6 +6,8 @@ import 'package:html/parser.dart' as html_parser;
 
 import '../../domain/entities/battery_info.dart';
 import '../../domain/entities/battery_insights.dart';
+import '../../domain/entities/capacity_sample.dart';
+import 'battery_history.dart';
 
 /// Data source that retrieves battery information on
 /// Windows by running `powercfg /batteryreport` and
@@ -50,10 +52,16 @@ class WindowsBatteryDataSource {
     }
 
     final report = _cachedReport!;
-    final runtime = isCharging ? null : await _readRuntime();
+    final power = await _readPower();
+    final plugged = power?['plugged'];
+    final saver = power?['saver'];
+    final runtime = power?['seconds'];
     return BatteryInfo(
       level: level,
-      isCharging: isCharging,
+      isCharging: power?['charging'] as bool? ?? isCharging,
+      isPluggedIn: plugged as bool?,
+      energySaver: saver as bool?,
+      history: report.history,
       designCapacityMwh: report.designCapacity,
       fullChargeCapacityMwh: report.fullChargeCapacity,
       name: report.name,
@@ -62,7 +70,10 @@ class WindowsBatteryDataSource {
       chemistry: report.chemistry,
       cycleCount: report.cycleCount,
       manufactureDate: _manufactureDate,
-      runtimeMinutes: BatteryInsights.runtimeMinutes(runtime, isCharging),
+      runtimeMinutes: BatteryInsights.runtimeMinutes(
+        runtime as int?,
+        plugged as bool? ?? isCharging,
+      ),
     );
   }
 
@@ -84,9 +95,9 @@ class WindowsBatteryDataSource {
     }
   }
 
-  Future<int?> _readRuntime() async {
+  Future<Map<String, Object?>?> _readPower() async {
     try {
-      return await _metrics.invokeMethod<int>('runtimeSeconds');
+      return await _metrics.invokeMapMethod<String, Object?>('powerStatus');
     } on PlatformException {
       return null;
     } on MissingPluginException {
@@ -228,6 +239,7 @@ class WindowsBatteryDataSource {
       cycleCount: cycleCount,
       designCapacity: designCapacity,
       fullChargeCapacity: fullChargeCapacity,
+      history: readBatteryHistory(document, DateTime.now()),
     );
   }
 
@@ -273,6 +285,7 @@ class _ReportData {
   final String cycleCount;
   final int designCapacity;
   final int fullChargeCapacity;
+  final List<CapacitySample> history;
 
   const _ReportData({
     required this.name,
@@ -282,6 +295,7 @@ class _ReportData {
     required this.cycleCount,
     required this.designCapacity,
     required this.fullChargeCapacity,
+    required this.history,
   });
 }
 

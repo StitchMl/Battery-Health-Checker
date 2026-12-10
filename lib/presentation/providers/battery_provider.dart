@@ -115,13 +115,14 @@ class BatteryProvider extends ChangeNotifier {
     final info = _batteryInfo;
     if (info == null) return;
 
+    final plugged = info.isPluggedIn ?? info.isCharging;
     final lowThreshold = _alertsProvider.lowThreshold;
     final highThreshold = _alertsProvider.highThreshold;
     final lowEnabled = _alertsProvider.lowAlertEnabled;
     final highEnabled = _alertsProvider.highAlertEnabled;
 
     // Low battery alert
-    if (lowEnabled && info.level <= lowThreshold && !info.isCharging) {
+    if (lowEnabled && info.level <= lowThreshold && !plugged) {
       if (!_notificationService.lowAlertFired) {
         _notificationService.lowAlertFired = true;
         _notificationService.showLowBatteryAlert(level: info.level);
@@ -131,7 +132,7 @@ class BatteryProvider extends ChangeNotifier {
     }
 
     // High battery alert
-    if (highEnabled && info.level >= highThreshold && info.isCharging) {
+    if (highEnabled && info.level >= highThreshold && plugged) {
       if (!_notificationService.highAlertFired) {
         _notificationService.highAlertFired = true;
         _notificationService.showHighBatteryAlert(level: info.level);

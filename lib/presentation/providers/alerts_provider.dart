@@ -43,6 +43,14 @@ class AlertsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// An app notification preset, not a firmware charging limit.
+  Future<void> applyBatteryCarePreset() async {
+    await setLowThreshold(20);
+    await setHighThreshold(80);
+    await setLowAlertEnabled(true);
+    await setHighAlertEnabled(true);
+  }
+
   Future<void> setLowThreshold(int value) async {
     final clamped = value.clamp(5, 45);
     _lowThreshold = clamped;

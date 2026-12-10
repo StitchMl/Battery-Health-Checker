@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/app_colors.dart';
 import 'battery_insights.dart';
+import 'capacity_sample.dart';
 
 /// Domain entity representing battery information
 /// for Windows desktop.
@@ -15,6 +16,10 @@ class BatteryInfo {
 
   /// Whether the device is currently charging.
   final bool isCharging;
+
+  final bool? isPluggedIn;
+  final bool? energySaver;
+  final List<CapacitySample> history;
 
   /// Design capacity in mWh (factory spec).
   final int designCapacityMwh;
@@ -56,6 +61,9 @@ class BatteryInfo {
     this.serialNumber = 'Unknown',
     this.chemistry = 'Unknown',
     this.cycleCount = '-',
+    this.isPluggedIn,
+    this.energySaver,
+    this.history = const [],
     this.manufactureDate,
     this.runtimeMinutes,
   });

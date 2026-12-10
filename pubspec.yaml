@@ -1,7 +1,7 @@
 name: battery_checker
 description: 'Battery Health Checker - Monitor your battery health'
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.10.1

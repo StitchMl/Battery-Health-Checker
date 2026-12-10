@@ -66,6 +66,35 @@ class AppStrings {
   };
 
   static const Map<String, String> _en = {
+    'care_plugged_high':
+        'Above 80% on AC. If you mostly work plugged in, enable your PC’s charge limit or Smart Charging when supported.',
+    'care_saver_on': 'Windows Energy Saver is on.',
+    'care_saver_off': 'Windows Energy Saver is off.',
+    'care_open_power': 'Windows power settings',
+    'care_open_usage': 'Battery use by app',
+    'care_reminder_explanation':
+        'Reminders do not stop charging. An actual charge limit is set in your PC maker’s app or firmware.',
+    'care_apply_alerts': 'Set 20% / 80% reminders',
+    'care_alerts_active': '20% / 80% reminders enabled',
+    'care_customize_alerts': 'Edit reminders',
+    'care_alerts_saved':
+        '20% / 80% reminders enabled. No charging limit was changed.',
+    'care_save_failed':
+        'Could not save all reminder settings. Check the Alerts tab.',
+    'care_open_failed':
+        'Could not open this page. In Windows, go to Settings → System → Power & battery.',
+    'care_vendor_help':
+        'On a Lenovo, open Lenovo Vantage → Power / Battery. Look for Conservation Mode or Battery Charge Threshold; availability depends on your model.',
+    'care_lenovo_guide': 'Open Lenovo’s charge-limit guide',
+    'care_plugged_not_charging': 'Plugged in · not charging',
+    'care_on_battery': 'On battery power',
+    'care_first_record': 'Oldest Windows capacity record',
+    'care_history': 'Recent full-charge capacity readings',
+    'care_history_explanation':
+        'Windows history is for this PC. It may include earlier batteries and does not establish first use or manufacture.',
+    'care_date_unavailable':
+        'The battery driver did not provide a manufacture date. No capacity history was found in the Windows report.',
+    'charge_target_reached': 'Charge target reached',
     'age_years_months': '{years} yr {months} mo.',
     'tip_wear':
         'If battery life no longer meets your needs, run your PC maker’s battery diagnostics before deciding on replacement.',
@@ -123,7 +152,7 @@ class AppStrings {
     'smart_alerts': 'Smart Alerts',
     'low_battery_alert': 'Low Battery Alert',
     'low_battery_desc': 'Notify when charge drops to {value}%',
-    'full_charge_alert': 'Full Charge Alert',
+    'full_charge_alert': 'Charge Target Reminder',
     'full_charge_desc': 'Notify when charge reaches {value}%',
     'alert_info':
         'Keeping your battery between 20% and 80% '
@@ -209,6 +238,33 @@ class AppStrings {
   };
 
   static const Map<String, String> _ar = {
+    'care_plugged_high':
+        'الشحن فوق 80٪ والجهاز متصل بالكهرباء. إذا كنت تستخدمه متصلاً غالباً، فعّل حد الشحن أو الشحن الذكي إن كان متاحاً.',
+    'care_saver_on': 'وضع توفير الطاقة في ويندوز مفعّل.',
+    'care_saver_off': 'وضع توفير الطاقة في ويندوز غير مفعّل.',
+    'care_open_power': 'إعدادات الطاقة في ويندوز',
+    'care_open_usage': 'استخدام البطارية حسب التطبيق',
+    'care_reminder_explanation':
+        'التنبيهات لا توقف الشحن. يُضبط حد الشحن الفعلي في تطبيق الشركة المصنّعة أو البرنامج الثابت.',
+    'care_apply_alerts': 'تعيين تنبيهات 20٪ / 80٪',
+    'care_alerts_active': 'تنبيهات 20٪ / 80٪ مفعّلة',
+    'care_customize_alerts': 'تعديل التنبيهات',
+    'care_alerts_saved': 'تم تفعيل تنبيهات 20٪ / 80٪ دون تغيير حد الشحن.',
+    'care_save_failed': 'تعذّر حفظ كل إعدادات التنبيه. راجع تبويب التنبيهات.',
+    'care_open_failed':
+        'تعذّر فتح الصفحة. انتقل إلى الإعدادات ← النظام ← الطاقة والبطارية.',
+    'care_vendor_help':
+        'على أجهزة لينوفو، افتح Lenovo Vantage ثم الطاقة / البطارية. ابحث عن وضع المحافظة أو حد الشحن إن كان طرازك يدعمه.',
+    'care_lenovo_guide': 'فتح دليل حد الشحن من لينوفو',
+    'care_plugged_not_charging': 'متصل بالكهرباء · لا يشحن',
+    'care_on_battery': 'يعمل على البطارية',
+    'care_first_record': 'أقدم سجل للسعة في ويندوز',
+    'care_history': 'القراءات الأخيرة لسعة الشحن الكامل',
+    'care_history_explanation':
+        'يخص السجل هذا الجهاز وقد يشمل بطاريات سابقة. ولا يحدد تاريخ التصنيع أو أول استخدام.',
+    'care_date_unavailable':
+        'لم يوفّر برنامج تشغيل البطارية تاريخ التصنيع ولم يُعثر على سجل للسعة في تقرير ويندوز.',
+    'charge_target_reached': 'تم بلوغ هدف الشحن',
     'age_years_months': '{years} سنة و{months} شهر',
     'tip_wear':
         'إذا لم تعد مدة التشغيل كافية، شغّل تشخيص البطارية من الشركة المصنعة قبل التفكير في استبدالها.',
@@ -263,7 +319,7 @@ class AppStrings {
     'smart_alerts': 'التنبيهات الذكية',
     'low_battery_alert': 'تنبيه البطارية المنخفضة',
     'low_battery_desc': 'إشعار عندما ينخفض الشحن إلى {value}%',
-    'full_charge_alert': 'تنبيه الشحن الكامل',
+    'full_charge_alert': 'تنبيه هدف الشحن',
     'full_charge_desc': 'إشعار عندما يصل الشحن إلى {value}%',
     'alert_info':
         'الحفاظ على البطارية بين 20% و80% يساعد على '
@@ -339,6 +395,35 @@ class AppStrings {
   };
 
   static const Map<String, String> _es = {
+    'care_plugged_high':
+        'Más del 80 % con el cargador conectado. Si normalmente usas el equipo enchufado, activa el límite de carga o la carga inteligente si está disponible.',
+    'care_saver_on': 'El ahorro de energía de Windows está activado.',
+    'care_saver_off': 'El ahorro de energía de Windows está desactivado.',
+    'care_open_power': 'Configuración de energía',
+    'care_open_usage': 'Uso de batería por aplicación',
+    'care_reminder_explanation':
+        'Los avisos no detienen la carga. El límite real se configura en la app o el firmware del fabricante.',
+    'care_apply_alerts': 'Configurar avisos al 20 % / 80 %',
+    'care_alerts_active': 'Avisos del 20 % / 80 % activados',
+    'care_customize_alerts': 'Editar avisos',
+    'care_alerts_saved':
+        'Avisos del 20 % / 80 % activados. No se cambió ningún límite de carga.',
+    'care_save_failed':
+        'No se pudieron guardar todos los avisos. Revisa la pestaña Alertas.',
+    'care_open_failed':
+        'No se pudo abrir la página. Ve a Configuración → Sistema → Energía y batería.',
+    'care_vendor_help':
+        'En un Lenovo, abre Lenovo Vantage → Energía/Batería. Busca el modo de conservación o el umbral de carga si tu modelo lo admite.',
+    'care_lenovo_guide': 'Abrir la guía de carga de Lenovo',
+    'care_plugged_not_charging': 'Enchufado · sin cargar',
+    'care_on_battery': 'En batería',
+    'care_first_record': 'Registro de capacidad más antiguo',
+    'care_history': 'Mediciones recientes de capacidad de carga completa',
+    'care_history_explanation':
+        'El historial corresponde a este PC. Puede incluir baterías anteriores y no indica la fecha de fabricación ni de primer uso.',
+    'care_date_unavailable':
+        'El controlador no facilitó una fecha de fabricación y el informe de Windows no contiene un historial de capacidad.',
+    'charge_target_reached': 'Objetivo de carga alcanzado',
     'age_years_months': '{years} a {months} meses',
     'tip_wear':
         'Si la autonomía ya no te alcanza, usa el diagnóstico del fabricante antes de decidir si cambias la batería.',
@@ -395,7 +480,7 @@ class AppStrings {
     'smart_alerts': 'Alertas Inteligentes',
     'low_battery_alert': 'Alerta de Batería Baja',
     'low_battery_desc': 'Notificar cuando la carga baje a {value}%',
-    'full_charge_alert': 'Alerta de Carga Completa',
+    'full_charge_alert': 'Aviso de objetivo de carga',
     'full_charge_desc': 'Notificar cuando la carga alcance {value}%',
     'alert_info':
         'Mantener la batería entre 20% y 80% ayuda a '

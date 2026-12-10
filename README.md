@@ -12,7 +12,7 @@
   <a href="https://flutter.dev"><img src="https://img.shields.io/badge/Flutter-3.41-02569B?logo=flutter" alt="Flutter" /></a>
   <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.11-0175C2?logo=dart" alt="Dart" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--only-3da639" alt="License" /></a>
-  <a href="https://github.com/LotfiBoukhemerra/Battery-Health-Checker/releases"><img src="https://img.shields.io/github/v/release/LotfiBoukhemerra/Battery-Health-Checker?label=Download" alt="Release" /></a>
+  <a href="https://github.com/StitchMl/Battery-Health-Checker/releases"><img src="https://img.shields.io/github/v/release/StitchMl/Battery-Health-Checker?label=Download" alt="Release" /></a>
   <!-- <a href="https://github.com/LotfiBoukhemerra/Battery-Health-Checker/stargazers" title="Star"><img src="https://img.shields.io/github/stars/LotfiBoukhemerra/Battery-Health-Checker" alt="GitHub Stars" /></a>
   <a href="https://github.com/LotfiBoukhemerra/Battery-Health-Checker/network/members" title="Fork"><img src="https://img.shields.io/github/forks/LotfiBoukhemerra/Battery-Health-Checker" alt="GitHub Forks" /></a> -->
  
@@ -38,6 +38,10 @@
 | 🔄 **Auto-update Check** | Checks GitHub Releases for new versions on startup |
 
 ## Battery insights in this fork
+
+- **Act on the readings:** open Windows power settings or per-app battery usage, and apply or edit 20% / 80% reminders. Reminders do not stop charging. For a real charge limit, use a supported OEM tool or firmware setting, such as Lenovo Vantage’s Conservation Mode.
+- **See what Windows actually observed:** distinguish being plugged in from charging, see whether Energy Saver is on, and inspect dated full-charge capacity readings and the oldest Windows record if available. The PC-wide history can include previous batteries; its first date is not a manufacture or first-use date.
+
 
 - **Battery age:** shows the firmware manufacture date and elapsed months since manufacture when Windows exposes a valid date for one unambiguous laptop battery. This is not the date of installation or first use.
 - **Wear and estimated runtime:** wear compares current and design capacity. Runtime is the Windows estimate while unplugged, not a promise or a prediction of useful battery life. Values that Windows does not report are shown as unavailable.

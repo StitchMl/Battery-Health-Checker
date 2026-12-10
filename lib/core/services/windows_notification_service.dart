@@ -1,5 +1,7 @@
 import 'package:local_notifier/local_notifier.dart';
 
+import '../l10n/app_strings.dart';
+
 /// Service for showing Windows toast notifications
 /// for battery alerts.
 class WindowsNotificationService {
@@ -32,10 +34,12 @@ class WindowsNotificationService {
   /// Shows a full charge notification.
   Future<void> showHighBatteryAlert({required int level}) async {
     final notification = LocalNotification(
-      title: 'Battery Fully Charged',
-      body:
-          'Battery is at $level%. '
-          'You can disconnect your charger.',
+      title: AppStrings.tr('charge_target_reached'),
+      body: AppStrings.trWithParam(
+        'full_charge_notification_body',
+        'level',
+        '\$level',
+      ),
     );
     await notification.show();
   }
