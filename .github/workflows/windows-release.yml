@@ -21,6 +21,28 @@ jobs:
       - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
         with:
           persist-credentials: false
+      - name: Provide ZIP extraction on Windows runners
+        shell: bash
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            exit 0
+          fi
+          test -x /c/Windows/System32/tar.exe
+          tools_dir="$(cygpath -u "$RUNNER_TEMP")/flutter-tools"
+          mkdir -p "$tools_dir"
+          cat >"$tools_dir/unzip" <<'SH'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          # The pinned Flutter action uses: unzip -q -o archive -d directory.
+          if [[ $# != 5 || "$1" != -q || "$2" != -o || "$4" != -d ]]; then
+            echo "Unsupported unzip invocation" >&2
+            exit 64
+          fi
+          mkdir -p "$5"
+          exec /c/Windows/System32/tar.exe -xf "$3" -C "$5"
+          SH
+          chmod +x "$tools_dir/unzip"
+          cygpath -w "$tools_dir" >>"$GITHUB_PATH"
       - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e # v2.21.0
         with:
           flutter-version: '3.41.7'
