@@ -3,6 +3,7 @@ import 'package:battery_checker/domain/entities/battery_alert_gate.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   test('charge target toast renders the actual battery percentage', () async {
     final bodies = <String?>[];
     final service = WindowsNotificationService(
