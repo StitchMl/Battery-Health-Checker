@@ -89,10 +89,12 @@ Future<void> main(List<String> args) async {
     repository: batteryRepository,
     alertsProvider: alertsProvider,
     notificationService: notificationService,
+    preferences: prefs,
   );
 
   // Set up tray callbacks
   trayService.onCheckBattery = () => batteryProvider.refresh();
+  trayService.onExit = batteryProvider.saveMonitorBeforeExit;
 
   // Create update checker
   final updateService = UpdateService();
@@ -182,7 +184,7 @@ class _BatteryCheckerAppState extends State<BatteryCheckerApp>
       }
       await windowManager.hide();
     } else {
-      // Close the app completely.
+      await widget.batteryProvider.saveMonitorBeforeExit();
       exit(0);
     }
   }

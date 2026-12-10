@@ -4,7 +4,7 @@ class AppConstants {
 
   // App info
   static const String appName = 'Battery Checker';
-  static const String appVersion = '1.2.1';
+  static const String appVersion = '1.3.0';
   static const String websiteUrl = 'https://batterychecker.org';
   static const String privacyUrl =
       'https://batterychecker.org/privacy-policy.html';

@@ -13,7 +13,7 @@ class TrayService {
 
   VoidCallback? onShowWindow;
   VoidCallback? onCheckBattery;
-  VoidCallback? onExit;
+  Future<void> Function()? onExit;
 
   /// Initializes the system tray with icon and menu.
   /// Gracefully handles missing icons or platform issues.
@@ -70,8 +70,8 @@ class TrayService {
     onShowWindow?.call();
   }
 
-  void _handleExit() {
-    onExit?.call();
+  Future<void> _handleExit() async {
+    await onExit?.call();
     exit(0);
   }
 

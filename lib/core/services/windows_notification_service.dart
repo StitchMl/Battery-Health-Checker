@@ -1,5 +1,6 @@
 import 'package:local_notifier/local_notifier.dart';
 
+import '../../domain/entities/battery_monitor.dart';
 import '../l10n/app_strings.dart';
 
 /// Service for showing Windows toast notifications
@@ -48,6 +49,18 @@ class WindowsNotificationService {
       ),
     );
     await _showNotification(notification);
+  }
+
+  Future<void> showMonitorAlert(MonitorAlert alert) async {
+    final key = alert == MonitorAlert.fastDrain
+        ? 'insight_drain'
+        : 'insight_high';
+    await _showNotification(
+      LocalNotification(
+        title: AppStrings.tr(key),
+        body: AppStrings.tr('${key}_body'),
+      ),
+    );
   }
 
   /// Shows a notification when a new app version is

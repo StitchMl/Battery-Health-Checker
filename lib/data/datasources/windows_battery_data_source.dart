@@ -61,6 +61,7 @@ class WindowsBatteryDataSource {
       isCharging: power?['charging'] as bool? ?? isCharging,
       isPluggedIn: plugged,
       energySaver: saver as bool?,
+      powerRateMw: power?['rateMw'] as int?,
       history: report.history,
       designCapacityMwh: report.designCapacity,
       fullChargeCapacityMwh: report.fullChargeCapacity,

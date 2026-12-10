@@ -3,6 +3,8 @@
 #include <windows.h>
 #include <setupapi.h>
 #include <poclass.h>
+#include <powrprof.h>
+#include <limits>
 
 #include <flutter/standard_method_codec.h>
 
@@ -139,6 +141,19 @@ std::unique_ptr<flutter::MethodChannel<EncodableValue>> RegisterBatteryMetrics(
             status.BatteryLifeTime != static_cast<DWORD>(-1)) {
           reading[EncodableValue("seconds")] =
               EncodableValue(static_cast<int64_t>(status.BatteryLifeTime));
+        }
+      }
+      SYSTEM_BATTERY_STATE battery{};
+      if (CallNtPowerInformation(SystemBatteryState, nullptr, 0, &battery,
+                                 static_cast<ULONG>(sizeof(battery))) == 0 &&
+          battery.BatteryPresent) {
+        // Rate is documented as LONG despite the DWORD declaration.
+        const auto rate = static_cast<LONG>(battery.Rate);
+        if (rate != std::numeric_limits<LONG>::min() && rate != -1 &&
+            ((rate > 0 && battery.Charging && !battery.Discharging) ||
+             (rate < 0 && battery.Discharging && !battery.Charging))) {
+          reading[EncodableValue("rateMw")] =
+              EncodableValue(static_cast<int64_t>(rate));
         }
       }
       result->Success(EncodableValue(reading));

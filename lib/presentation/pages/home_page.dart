@@ -18,6 +18,7 @@ import '../widgets/update_banner.dart';
 import 'alerts/alerts_screen.dart';
 import 'battery/battery_screen.dart';
 import 'settings/settings_screen.dart';
+import 'insights/insights_screen.dart';
 
 /// Main app page with bottom navigation for
 /// Battery, Alerts, and Settings tabs.
@@ -94,6 +95,7 @@ class _HomePageState extends State<HomePage> {
       ),
       1 => _alertsScreen,
       2 => _settingsScreen,
+      3 => InsightsScreen(provider: widget.batteryProvider),
       _ => _alertsScreen,
     };
   }
@@ -194,6 +196,11 @@ class _HomePageState extends State<HomePage> {
                 ),
                 label: Text(AppStrings.tr('settings')),
               ),
+              NavigationRailDestination(
+                icon: const Icon(Icons.insights_outlined),
+                selectedIcon: Icon(Icons.insights, color: AppColors.primary),
+                label: Text(AppStrings.tr('insight_tab')),
+              ),
             ],
             trailing: Expanded(
               child: Align(
@@ -231,7 +238,7 @@ class _HomePageState extends State<HomePage> {
                 if (details.primaryVelocity == null) return;
                 if (details.primaryVelocity! < -200) {
                   // Swipe left
-                  if (_currentIndex < 2) {
+                  if (_currentIndex < 3) {
                     setState(() => _currentIndex++);
                   }
                 } else if (details.primaryVelocity! > 200) {

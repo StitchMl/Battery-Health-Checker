@@ -19,6 +19,9 @@ class BatteryInfo {
 
   final bool? isPluggedIn;
   final bool? energySaver;
+
+  /// Signed battery power, not wall draw: positive charge, negative drain.
+  final int? powerRateMw;
   final List<CapacitySample> history;
 
   /// Design capacity in mWh (factory spec).
@@ -63,6 +66,7 @@ class BatteryInfo {
     this.cycleCount = '-',
     this.isPluggedIn,
     this.energySaver,
+    this.powerRateMw,
     this.history = const [],
     this.manufactureDate,
     this.runtimeMinutes,

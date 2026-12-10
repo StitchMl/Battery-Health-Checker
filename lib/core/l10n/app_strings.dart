@@ -66,6 +66,48 @@ class AppStrings {
   };
 
   static const Map<String, String> _en = {
+    'insight_tab': 'Insights',
+    'insight_local':
+        'History stays on this PC and starts when you run this version.',
+    'insight_charge_power': 'Battery charging power',
+    'insight_discharge_power': 'Battery discharge power',
+    'insight_charge': 'Charge history',
+    'insight_day': '24 hours',
+    'insight_week': '7 days',
+    'insight_collecting':
+        'Collecting readings. Keep Battery Checker running to build this chart.',
+    'insight_charge_percent': 'Charge level',
+    'insight_ac': 'Plugged into AC',
+    'insight_gaps': 'Gaps are periods without readings.',
+    'insight_capacity': 'Full-charge capacity',
+    'insight_capacity_missing':
+        'Not enough dated capacity readings in the Windows report.',
+    'insight_background': 'Background monitoring',
+    'insight_smart': 'Smart battery alerts',
+    'insight_smart_help':
+        'Alert for sustained unusual drain or repeated long periods plugged in at 90% or more.',
+    'insight_tray_help':
+        'To keep monitoring with the window closed, turn on Minimize to tray in Settings. Enable Start with Windows to resume at sign-in.',
+    'insight_save_failed': 'Could not save your alert preference.',
+    'insight_diagnostics': 'Windows diagnostics',
+    'insight_diagnostics_help':
+        'Generate reports on demand. Files are stored locally and may contain device details. SleepStudy requires a compatible PC.',
+    'insight_battery_report': 'Battery report',
+    'insight_sleep_report': 'SleepStudy (last 3 days)',
+    'insight_report_ready': 'Report saved and opened.',
+    'insight_open_failed':
+        'Report saved. Open it manually using the path below.',
+    'insight_sleep_unavailable':
+        'Windows could not generate SleepStudy. This PC may not support it, or Windows may require administrator access.',
+    'insight_unavailable': 'Windows diagnostics are not available here.',
+    'insight_report_failed': 'Windows could not generate the report.',
+    'insight_timeout': 'Windows did not finish generating the report in time.',
+    'insight_drain': 'Battery draining faster than usual',
+    'insight_drain_body':
+        'Your battery has drained faster than your recent baseline for at least 15 minutes. Check battery usage by app or turn on Energy Saver.',
+    'insight_high': 'Frequently plugged in with a high charge',
+    'insight_high_body':
+        'The battery stayed at 90% or above on AC for hours on several days. If you mostly work plugged in, check your manufacturer’s app (such as Lenovo Vantage) for a charge limit.',
     'care_usage_path':
         'In Windows: System → Power & battery → Battery usage → Usage by app.',
     'fullscreen_enter': 'Full screen (F11)',
