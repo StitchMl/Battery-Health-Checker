@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/services/windows_power_links.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../domain/entities/battery_info.dart';
 import '../../providers/alerts_provider.dart';
@@ -24,6 +25,23 @@ class BatteryCareCard extends StatefulWidget {
 
 class _BatteryCareCardState extends State<BatteryCareCard> {
   bool _saving = false;
+  bool _openingWindowsSettings = false;
+  bool _showUsagePath = false;
+  final _powerLinks = WindowsPowerLinks();
+
+  Future<void> _openWindowsSettings({required bool usage}) async {
+    if (_openingWindowsSettings) return;
+    setState(() {
+      _openingWindowsSettings = true;
+      if (usage) _showUsagePath = true;
+    });
+    final opened = usage
+        ? await _powerLinks.openUsage()
+        : await _powerLinks.openPower();
+    if (!mounted) return;
+    setState(() => _openingWindowsSettings = false);
+    if (!opened) _message('care_open_failed');
+  }
 
   void _message(String key) {
     if (!mounted) return;
@@ -94,15 +112,20 @@ class _BatteryCareCardState extends State<BatteryCareCard> {
             runSpacing: 4,
             children: [
               OutlinedButton(
-                onPressed: () => _open('ms-settings:batterysaver'),
+                onPressed: _openingWindowsSettings
+                    ? null
+                    : () => _openWindowsSettings(usage: false),
                 child: Text(AppStrings.tr('care_open_power')),
               ),
               TextButton(
-                onPressed: () => _open('ms-settings:batterysaver-usagedetails'),
+                onPressed: _openingWindowsSettings
+                    ? null
+                    : () => _openWindowsSettings(usage: true),
                 child: Text(AppStrings.tr('care_open_usage')),
               ),
             ],
           ),
+          if (_showUsagePath) Text(AppStrings.tr('care_usage_path')),
           if (alerts != null) ...[
             const SizedBox(height: 8),
             Text(AppStrings.tr('care_reminder_explanation')),
@@ -118,16 +141,16 @@ class _BatteryCareCardState extends State<BatteryCareCard> {
                   spacing: 8,
                   runSpacing: 4,
                   children: [
-                    FilledButton.tonal(
-                      onPressed: active || _saving
-                          ? null
-                          : () => _applyAlerts(alerts),
-                      child: Text(
-                        AppStrings.tr(
-                          active ? 'care_alerts_active' : 'care_apply_alerts',
-                        ),
+                    if (active)
+                      Chip(
+                        avatar: const Icon(Icons.check, size: 16),
+                        label: Text(AppStrings.tr('care_alerts_active')),
+                      )
+                    else
+                      FilledButton.tonal(
+                        onPressed: _saving ? null : () => _applyAlerts(alerts),
+                        child: Text(AppStrings.tr('care_apply_alerts')),
                       ),
-                    ),
                     if (widget.openAlerts != null)
                       TextButton(
                         onPressed: widget.openAlerts,

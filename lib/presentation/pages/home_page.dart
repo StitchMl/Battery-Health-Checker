@@ -1,6 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:window_manager/window_manager.dart';
 import 'package:hugeicons/hugeicons.dart';
 
 import '../../core/constants/app_colors.dart';
@@ -46,6 +48,27 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   int _currentIndex = 0;
   bool _isExtended = false;
+  bool _isFullScreen = false;
+  bool _fullScreenChanging = false;
+
+  Future<void> _toggleFullScreen() async {
+    if (_fullScreenChanging) return;
+    _fullScreenChanging = true;
+    try {
+      final next = !_isFullScreen;
+      await windowManager.setFullScreen(next);
+      if (mounted) setState(() => _isFullScreen = next);
+    } catch (error) {
+      debugPrint('Full screen unavailable: ${error.runtimeType}');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppStrings.tr('fullscreen_failed'))),
+        );
+      }
+    } finally {
+      _fullScreenChanging = false;
+    }
+  }
 
   /// Cached screens — rebuilt only when the widget
   /// config changes, not on every build() call.
@@ -77,26 +100,38 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: widget.batteryProvider,
-      builder: (context, _) {
-        // When no battery is detected, show a
-        // dedicated full-screen view without any
-        // navigation or donate button.
-        if (widget.batteryProvider.isNoBattery) {
-          return _NoBatteryFullScreen(batteryProvider: widget.batteryProvider);
-        }
-
-        // When a virtual machine battery is detected,
-        // show a dedicated full-screen message.
-        if (widget.batteryProvider.isVirtualBattery) {
-          return _VirtualBatteryFullScreen(
-            batteryProvider: widget.batteryProvider,
-          );
-        }
-
-        return _buildNormalLayout(context);
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.f11): _toggleFullScreen,
+        if (_isFullScreen)
+          const SingleActivator(LogicalKeyboardKey.escape): _toggleFullScreen,
       },
+      child: Focus(
+        autofocus: true,
+        child: ListenableBuilder(
+          listenable: widget.batteryProvider,
+          builder: (context, _) {
+            // When no battery is detected, show a
+            // dedicated full-screen view without any
+            // navigation or donate button.
+            if (widget.batteryProvider.isNoBattery) {
+              return _NoBatteryFullScreen(
+                batteryProvider: widget.batteryProvider,
+              );
+            }
+
+            // When a virtual machine battery is detected,
+            // show a dedicated full-screen message.
+            if (widget.batteryProvider.isVirtualBattery) {
+              return _VirtualBatteryFullScreen(
+                batteryProvider: widget.batteryProvider,
+              );
+            }
+
+            return _buildNormalLayout(context);
+          },
+        ),
+      ),
     );
   }
 
@@ -109,13 +144,23 @@ class _HomePageState extends State<HomePage> {
           NavigationRail(
             extended: _isExtended,
             minExtendedWidth: 160,
-            leading: IconButton(
-              icon: const Icon(HugeIcons.strokeRoundedMenu01),
-              onPressed: () {
-                setState(() {
-                  _isExtended = !_isExtended;
-                });
-              },
+            leading: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  icon: const Icon(HugeIcons.strokeRoundedMenu01),
+                  onPressed: () => setState(() => _isExtended = !_isExtended),
+                ),
+                IconButton(
+                  tooltip: AppStrings.tr(
+                    _isFullScreen ? 'fullscreen_exit' : 'fullscreen_enter',
+                  ),
+                  icon: Icon(
+                    _isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                  ),
+                  onPressed: _toggleFullScreen,
+                ),
+              ],
             ),
             selectedIndex: _currentIndex,
             onDestinationSelected: (i) => setState(() => _currentIndex = i),
@@ -387,9 +432,7 @@ class _VirtualBatteryFullScreen extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: isDark
-                      ? AppColors.darkText
-                      : AppColors.lightText,
+                  color: isDark ? AppColors.darkText : AppColors.lightText,
                 ),
               ),
               const SizedBox(height: 8),
@@ -400,9 +443,7 @@ class _VirtualBatteryFullScreen extends StatelessWidget {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: isDark
-                      ? Colors.white54
-                      : Colors.black45,
+                  color: isDark ? Colors.white54 : Colors.black45,
                 ),
               ),
               const SizedBox(height: 32),
@@ -416,13 +457,8 @@ class _VirtualBatteryFullScreen extends StatelessWidget {
                     onPressed: () {
                       batteryProvider.startPeriodicRefresh();
                     },
-                    icon: const Icon(
-                      HugeIcons.strokeRoundedRefresh,
-                      size: 18,
-                    ),
-                    label: Text(
-                      AppStrings.tr('check_again'),
-                    ),
+                    icon: const Icon(HugeIcons.strokeRoundedRefresh, size: 18),
+                    label: Text(AppStrings.tr('check_again')),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
@@ -431,9 +467,7 @@ class _VirtualBatteryFullScreen extends StatelessWidget {
                         vertical: 14,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          12,
-                        ),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),
@@ -442,30 +476,19 @@ class _VirtualBatteryFullScreen extends StatelessWidget {
                   // Exit App button
                   OutlinedButton.icon(
                     onPressed: () => exit(0),
-                    icon: const Icon(
-                      HugeIcons.strokeRoundedLogout03,
-                      size: 18,
-                    ),
-                    label: Text(
-                      AppStrings.tr('exit_app'),
-                    ),
+                    icon: const Icon(HugeIcons.strokeRoundedLogout03, size: 18),
+                    label: Text(AppStrings.tr('exit_app')),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: isDark
-                          ? Colors.white70
-                          : Colors.black54,
+                      foregroundColor: isDark ? Colors.white70 : Colors.black54,
                       side: BorderSide(
-                        color: isDark
-                            ? Colors.white24
-                            : Colors.black26,
+                        color: isDark ? Colors.white24 : Colors.black26,
                       ),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 28,
                         vertical: 14,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          12,
-                        ),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
                   ),

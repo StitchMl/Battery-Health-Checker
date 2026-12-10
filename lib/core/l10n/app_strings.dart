@@ -66,6 +66,12 @@ class AppStrings {
   };
 
   static const Map<String, String> _en = {
+    'care_usage_path':
+        'In Windows: System → Power & battery → Battery usage → Usage by app.',
+    'fullscreen_enter': 'Full screen (F11)',
+    'fullscreen_exit': 'Exit full screen (Esc)',
+    'fullscreen_failed':
+        'Full screen did not open. You can still use the maximize button.',
     'care_plugged_high':
         'Above 80% on AC. If you mostly work plugged in, enable your PC’s charge limit or Smart Charging when supported.',
     'care_saver_on': 'Windows Energy Saver is on.',
@@ -238,6 +244,11 @@ class AppStrings {
   };
 
   static const Map<String, String> _ar = {
+    'care_usage_path':
+        'في ويندوز: النظام ← الطاقة والبطارية ← استخدام البطارية ← الاستخدام حسب التطبيق.',
+    'fullscreen_enter': 'ملء الشاشة (F11)',
+    'fullscreen_exit': 'الخروج من ملء الشاشة (Esc)',
+    'fullscreen_failed': 'تعذّر فتح ملء الشاشة. يمكنك تكبير النافذة.',
     'care_plugged_high':
         'الشحن فوق 80٪ والجهاز متصل بالكهرباء. إذا كنت تستخدمه متصلاً غالباً، فعّل حد الشحن أو الشحن الذكي إن كان متاحاً.',
     'care_saver_on': 'وضع توفير الطاقة في ويندوز مفعّل.',
@@ -395,6 +406,12 @@ class AppStrings {
   };
 
   static const Map<String, String> _es = {
+    'care_usage_path':
+        'En Windows: Sistema → Energía y batería → Uso de batería → Uso por aplicación.',
+    'fullscreen_enter': 'Pantalla completa (F11)',
+    'fullscreen_exit': 'Salir de pantalla completa (Esc)',
+    'fullscreen_failed':
+        'No se pudo abrir la pantalla completa. Puedes maximizar la ventana.',
     'care_plugged_high':
         'Más del 80 % con el cargador conectado. Si normalmente usas el equipo enchufado, activa el límite de carga o la carga inteligente si está disponible.',
     'care_saver_on': 'El ahorro de energía de Windows está activado.',

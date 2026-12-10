@@ -6,8 +6,14 @@ import '../l10n/app_strings.dart';
 /// for battery alerts.
 class WindowsNotificationService {
   bool _initialized = false;
-  bool lowAlertFired = false;
-  bool highAlertFired = false;
+  final Future<void> Function(LocalNotification) _showNotification;
+
+  WindowsNotificationService({
+    Future<void> Function(LocalNotification)? showNotification,
+  }) : _showNotification = showNotification ?? _show;
+
+  static Future<void> _show(LocalNotification notification) =>
+      notification.show();
 
   /// Initializes the local notification system.
   /// Must be called from main() right after window manager init.
@@ -28,7 +34,7 @@ class WindowsNotificationService {
           'Battery is at $level%. '
           'Please connect your charger.',
     );
-    await notification.show();
+    await _showNotification(notification);
   }
 
   /// Shows a full charge notification.
@@ -38,10 +44,10 @@ class WindowsNotificationService {
       body: AppStrings.trWithParam(
         'full_charge_notification_body',
         'level',
-        '\$level',
+        level.toString(),
       ),
     );
-    await notification.show();
+    await _showNotification(notification);
   }
 
   /// Shows a notification when a new app version is
@@ -53,6 +59,6 @@ class WindowsNotificationService {
           'Battery Checker v$version is now available. '
           'Open the app to download.',
     );
-    await notification.show();
+    await _showNotification(notification);
   }
 }

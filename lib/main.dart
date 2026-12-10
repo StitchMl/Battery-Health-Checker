@@ -54,7 +54,7 @@ Future<void> main(List<String> args) async {
 
   await windowManager.waitUntilReadyToShow(windowOptions, () async {
     await windowManager.setResizable(true);
-    await windowManager.setMaximizable(false);
+    await windowManager.setMaximizable(true);
     if (!startMinimized) {
       await windowManager.show();
       await windowManager.focus();

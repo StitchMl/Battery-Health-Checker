@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/services/windows_notification_service.dart';
 import '../../data/datasources/windows_battery_data_source.dart';
+import '../../domain/entities/battery_alert_gate.dart';
 import '../../domain/entities/battery_info.dart';
 import '../../domain/repositories/battery_repository.dart';
 import 'alerts_provider.dart';
@@ -26,6 +27,8 @@ class BatteryProvider extends ChangeNotifier {
   bool _isNoBattery = false;
   bool _isVirtualBattery = false;
   Timer? _refreshTimer;
+  bool _fetchInProgress = false;
+  final _alertGate = BatteryAlertGate();
 
   BatteryProvider({
     required BatteryRepository repository,
@@ -46,7 +49,8 @@ class BatteryProvider extends ChangeNotifier {
   /// powercfg report; subsequent calls use cached data
   /// unless [forceRefreshReport] is true.
   Future<void> fetchBatteryInfo({bool forceRefreshReport = false}) async {
-    if (_isLoading) return;
+    if (_fetchInProgress) return;
+    _fetchInProgress = true;
 
     _isLoading = _batteryInfo == null;
     _errorMessage = null;
@@ -77,10 +81,11 @@ class BatteryProvider extends ChangeNotifier {
     } catch (e) {
       debugPrint('Failed to fetch battery info: $e');
       _errorMessage = e.toString();
+    } finally {
+      _fetchInProgress = false;
+      _isLoading = false;
+      notifyListeners();
     }
-
-    _isLoading = false;
-    notifyListeners();
   }
 
   /// Starts periodic refresh (level-only, no report).
@@ -115,30 +120,29 @@ class BatteryProvider extends ChangeNotifier {
     final info = _batteryInfo;
     if (info == null) return;
 
-    final plugged = info.isPluggedIn ?? info.isCharging;
-    final lowThreshold = _alertsProvider.lowThreshold;
-    final highThreshold = _alertsProvider.highThreshold;
-    final lowEnabled = _alertsProvider.lowAlertEnabled;
-    final highEnabled = _alertsProvider.highAlertEnabled;
+    final alert = _alertGate.observe(
+      level: info.level,
+      plugged: info.isPluggedIn ?? info.isCharging,
+      lowThreshold: _alertsProvider.lowAlertEnabled
+          ? _alertsProvider.lowThreshold
+          : null,
+      highThreshold: _alertsProvider.highAlertEnabled
+          ? _alertsProvider.highThreshold
+          : null,
+    );
+    if (alert != null) unawaited(_showBatteryAlert(alert, info.level));
+  }
 
-    // Low battery alert
-    if (lowEnabled && info.level <= lowThreshold && !plugged) {
-      if (!_notificationService.lowAlertFired) {
-        _notificationService.lowAlertFired = true;
-        _notificationService.showLowBatteryAlert(level: info.level);
+  Future<void> _showBatteryAlert(BatteryAlert alert, int level) async {
+    try {
+      switch (alert) {
+        case BatteryAlert.low:
+          await _notificationService.showLowBatteryAlert(level: level);
+        case BatteryAlert.high:
+          await _notificationService.showHighBatteryAlert(level: level);
       }
-    } else {
-      _notificationService.lowAlertFired = false;
-    }
-
-    // High battery alert
-    if (highEnabled && info.level >= highThreshold && plugged) {
-      if (!_notificationService.highAlertFired) {
-        _notificationService.highAlertFired = true;
-        _notificationService.showHighBatteryAlert(level: info.level);
-      }
-    } else {
-      _notificationService.highAlertFired = false;
+    } catch (error) {
+      debugPrint('Battery notification unavailable: ${error.runtimeType}');
     }
   }
 
