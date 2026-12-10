@@ -70,6 +70,28 @@ class AppStrings {
   };
 
   static const Map<String, String> _en = {
+    'power_current': 'Battery power mode: {mode}',
+    'power_mode_efficiency': 'Best power efficiency',
+    'power_mode_balanced': 'Balanced',
+    'power_mode_performance': 'Best performance',
+    'power_scope':
+        'Changes the Windows preference on battery only. It may reduce performance under load. It does not close apps.',
+    'power_optimize': 'Optimize on battery',
+    'power_restore': 'Restore previous mode',
+    'power_applied': 'Power efficiency selected for battery use.',
+    'power_restored': 'Previous battery power mode restored.',
+    'power_already': 'The most efficient mode is already selected.',
+    'power_changed':
+        'The mode was changed outside Battery Checker. Nothing was overwritten.',
+    'power_unsupported':
+        'This PC does not expose battery power mode to the app. You can try Windows power settings above.',
+    'power_storage_failed':
+        'Nothing changed: the previous mode could not be saved.',
+    'power_no_previous': 'There is no saved mode to restore.',
+    'power_denied':
+        'Windows did not apply the requested battery power mode. Check its power settings.',
+    'power_unverified':
+        'Windows accepted the request, but the app could not verify the selected mode. Check its power settings.',
     'insight_tab': 'Insights',
     'insight_local':
         'History stays on this PC and starts when you run this version.',

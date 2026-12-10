@@ -1,5 +1,27 @@
 // Italian interface copy. Keep keys and placeholders in sync with the English defaults.
 const italianAppStrings = <String, String>{
+  'power_current': 'Modalità su batteria: {mode}',
+  'power_mode_efficiency': 'Massima efficienza energetica',
+  'power_mode_balanced': 'Bilanciata',
+  'power_mode_performance': 'Prestazioni migliori',
+  'power_scope':
+      'Vale solo quando il PC è alimentato a batteria. Può ridurre le prestazioni sotto carico e non chiude le app.',
+  'power_optimize': 'Ottimizza a batteria',
+  'power_restore': 'Ripristina modalità precedente',
+  'power_applied': 'Modalità efficiente selezionata per l’uso a batteria.',
+  'power_restored': 'Modalità su batteria precedente ripristinata.',
+  'power_already': 'La modalità più efficiente è già selezionata.',
+  'power_changed':
+      'La modalità è cambiata fuori da Battery Checker. Nessuna impostazione è stata sovrascritta.',
+  'power_unsupported':
+      'L’app non può leggere la modalità su batteria di questo PC. Puoi provare dalle impostazioni di alimentazione qui sopra.',
+  'power_storage_failed':
+      'Non è cambiato nulla: non è stato possibile salvare la modalità precedente.',
+  'power_no_previous': 'Non c’è una modalità precedente da ripristinare.',
+  'power_denied':
+      'Windows non ha applicato la modalità richiesta. Controlla le impostazioni di alimentazione.',
+  'power_unverified':
+      'Windows ha accettato la richiesta, ma l’app non ha potuto verificare la modalità. Controlla le impostazioni di alimentazione.',
   'insight_tab': 'Storico e diagnosi',
   'insight_local':
       'Lo storico resta su questo PC. La raccolta inizia quando avvii la nuova versione.',

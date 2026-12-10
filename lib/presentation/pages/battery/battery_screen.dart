@@ -3,6 +3,7 @@ import 'package:hugeicons/hugeicons.dart';
 
 import '../../../core/constants/app_colors.dart';
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/services/battery_power_optimizer.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../domain/entities/battery_info.dart';
@@ -21,6 +22,7 @@ class BatteryScreen extends StatelessWidget {
   final BatteryProvider batteryProvider;
   final AlertsProvider? alertsProvider;
   final VoidCallback? openAlerts;
+  final BatteryPowerOptimizer? powerOptimizer;
 
   /// Whether the wave animation should be active.
   final bool isActive;
@@ -30,6 +32,7 @@ class BatteryScreen extends StatelessWidget {
     required this.batteryProvider,
     this.alertsProvider,
     this.openAlerts,
+    this.powerOptimizer,
     this.isActive = true,
   });
 
@@ -59,6 +62,7 @@ class BatteryScreen extends StatelessWidget {
         return _BatteryContent(
           info: info,
           alerts: alertsProvider,
+          powerOptimizer: powerOptimizer,
           openAlerts: openAlerts,
           onRefresh: () => batteryProvider.refresh(),
           isRefreshing: batteryProvider.isLoading,
@@ -73,6 +77,7 @@ class _BatteryContent extends StatelessWidget {
   final BatteryInfo info;
   final AlertsProvider? alerts;
   final VoidCallback? openAlerts;
+  final BatteryPowerOptimizer? powerOptimizer;
   final VoidCallback onRefresh;
   final bool isRefreshing;
   final bool isActive;
@@ -81,6 +86,7 @@ class _BatteryContent extends StatelessWidget {
     required this.info,
     this.alerts,
     this.openAlerts,
+    this.powerOptimizer,
     required this.onRefresh,
     required this.isRefreshing,
     this.isActive = true,
@@ -194,6 +200,7 @@ class _BatteryContent extends StatelessWidget {
                   BatteryCareCard(
                     battery: info,
                     alerts: alerts,
+                    powerOptimizer: powerOptimizer,
                     openAlerts: openAlerts,
                   ),
                 ],

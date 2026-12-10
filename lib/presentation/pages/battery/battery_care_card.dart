@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/l10n/app_strings.dart';
+import '../../../core/services/battery_power_optimizer.dart';
+import 'battery_power_controls.dart';
 import '../../../core/services/windows_power_links.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../domain/entities/battery_info.dart';
@@ -11,12 +13,14 @@ class BatteryCareCard extends StatefulWidget {
   final BatteryInfo battery;
   final AlertsProvider? alerts;
   final VoidCallback? openAlerts;
+  final BatteryPowerOptimizer? powerOptimizer;
 
   const BatteryCareCard({
     super.key,
     required this.battery,
     this.alerts,
     this.openAlerts,
+    this.powerOptimizer,
   });
 
   @override
@@ -126,6 +130,8 @@ class _BatteryCareCardState extends State<BatteryCareCard> {
             ],
           ),
           if (_showUsagePath) Text(AppStrings.tr('care_usage_path')),
+          if (widget.powerOptimizer case final optimizer?)
+            BatteryPowerControls(optimizer: optimizer),
           if (alerts != null) ...[
             const SizedBox(height: 8),
             Text(AppStrings.tr('care_reminder_explanation')),

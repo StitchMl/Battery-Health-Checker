@@ -9,6 +9,9 @@
 #include <flutter/standard_method_codec.h>
 
 #include <cstdint>
+#include <cstring>
+#include <string>
+#include <variant>
 #include <optional>
 #include <vector>
 
@@ -103,6 +106,86 @@ std::optional<BATTERY_MANUFACTURE_DATE> ReadManufactureDate() {
   }
   return std::nullopt;
 }
+// Documented DC power modes. Resolve exports dynamically so Windows 10
+// and builds without these Windows 11 APIs can still start the app.
+constexpr GUID kEfficiency = {0x961cc777, 0x2547, 0x4f9d,
+    {0x81, 0x74, 0x7d, 0x86, 0x18, 0x1b, 0x8a, 0x7a}};
+constexpr GUID kBalanced{};
+constexpr GUID kPerformance = {0xded574b5, 0x45a0, 0x4f42,
+    {0x87, 0x37, 0x46, 0x34, 0x5c, 0x09, 0xc2, 0x38}};
+
+template <typename Proc>
+Proc ResolvePowerProc(HMODULE module, const char* name) {
+  const FARPROC address = GetProcAddress(module, name);
+  if (!address) return nullptr;
+  Proc proc = nullptr;
+  static_assert(sizeof(proc) == sizeof(address));
+  std::memcpy(&proc, &address, sizeof(proc));
+  return proc;
+}
+
+struct BatteryModeApi {
+  using Getter = DWORD (WINAPI*)(GUID*);
+  using Setter = DWORD (WINAPI*)(const GUID*);
+  Getter get = nullptr;
+  Setter set = nullptr;
+};
+
+BatteryModeApi BatteryModeFunctions() {
+  const HMODULE module = GetModuleHandleW(L"powrprof.dll");
+  if (!module) return {};
+  return {
+      ResolvePowerProc<BatteryModeApi::Getter>(
+          module, "PowerGetUserConfiguredDCPowerMode"),
+      ResolvePowerProc<BatteryModeApi::Setter>(
+          module, "PowerSetUserConfiguredDCPowerMode"),
+  };
+}
+
+const GUID* BatteryModeGuid(const std::string& mode) {
+  if (mode == "efficiency") return &kEfficiency;
+  if (mode == "balanced") return &kBalanced;
+  if (mode == "performance") return &kPerformance;
+  return nullptr;
+}
+
+const char* ReadBatteryMode(const BatteryModeApi& api) {
+  if (!api.get || !api.set) return nullptr;
+  GUID mode{};
+  if (api.get(&mode) != ERROR_SUCCESS) return nullptr;
+  if (IsEqualGUID(mode, kEfficiency)) return "efficiency";
+  if (IsEqualGUID(mode, kBalanced)) return "balanced";
+  if (IsEqualGUID(mode, kPerformance)) return "performance";
+  return nullptr;
+}
+
+const std::string* ModeArgument(const EncodableMap& args, const char* key) {
+  const auto found = args.find(EncodableValue(key));
+  if (found == args.end()) return nullptr;
+  return std::get_if<std::string>(&found->second);
+}
+
+const char* SetBatteryMode(const EncodableValue* arguments) {
+  if (!arguments) return "denied";
+  const auto* args = std::get_if<EncodableMap>(arguments);
+  if (!args) return "denied";
+  const auto* expected = ModeArgument(*args, "expected");
+  const auto* target = ModeArgument(*args, "target");
+  if (!expected || !target || !BatteryModeGuid(*expected)) return "denied";
+  const GUID* desired = BatteryModeGuid(*target);
+  if (!desired || ((*expected == "efficiency") == (*target == "efficiency"))) {
+    return "denied";
+  }
+  const auto api = BatteryModeFunctions();
+  const char* current = ReadBatteryMode(api);
+  if (!current) return "unsupported";
+  if (*expected != current) return "changed";
+  if (api.set(desired) != ERROR_SUCCESS) return "denied";
+  const char* updated = ReadBatteryMode(api);
+  if (!updated) return "unverified";
+  return *target == updated ? "applied" : "changed";
+}
+
 }  // namespace
 
 std::unique_ptr<flutter::MethodChannel<EncodableValue>> RegisterBatteryMetrics(
@@ -157,6 +240,15 @@ std::unique_ptr<flutter::MethodChannel<EncodableValue>> RegisterBatteryMetrics(
         }
       }
       result->Success(EncodableValue(reading));
+    } else if (call.method_name() == "readBatteryPowerMode") {
+      const auto mode = ReadBatteryMode(BatteryModeFunctions());
+      if (mode) {
+        result->Success(EncodableValue(mode));
+      } else {
+        result->Success();
+      }
+    } else if (call.method_name() == "setBatteryPowerMode") {
+      result->Success(EncodableValue(SetBatteryMode(call.arguments())));
     } else {
       result->NotImplemented();
     }

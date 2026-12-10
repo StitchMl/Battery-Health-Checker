@@ -50,6 +50,8 @@
 - **Insights:** See charge and measured AC intervals for 24 hours or seven days, a separate Windows capacity trend, and live battery watts when the driver reports them. The recent history is local. Smart alerts use observed habits and do not interrupt charging or modify power settings.
 - **Diagnostics:** Generate and open the Windows battery report or a three-day SleepStudy. SleepStudy depends on Windows hardware support and permissions. Enable Minimize to Tray and Start with Windows in Alerts to keep monitoring while the window is closed and resume at sign-in.
 
+- **Optimize on battery:** On compatible Windows 11 devices, set the built-in Best Power Efficiency mode for battery use only. Restore returns to the previous mode if it has not been changed in Windows. This is manual, does not close apps, and does not change the mode while plugged in. Start with Windows remains an optional, non-elevated setting.
+
 ### Update on Windows
 
 Download the Windows x64 portable ZIP from [this fork's releases](https://github.com/StitchMl/Battery-Health-Checker/releases/latest), not from the upstream app's update prompt. Close the old version completely, including its notification-area icon. Extract the entire ZIP into a new folder and run `battery_checker.exe` from there; it needs the bundled DLLs and `data` folder. Create a new shortcut if you use one. The portable ZIP does not replace an existing Setup installation or require uninstalling it first. If Windows reports missing Microsoft Visual C++ libraries, install the [official x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe).

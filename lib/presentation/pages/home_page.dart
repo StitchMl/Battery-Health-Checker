@@ -8,6 +8,7 @@ import 'package:hugeicons/hugeicons.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/l10n/app_strings.dart';
+import '../../core/services/battery_power_optimizer.dart';
 import '../../core/services/tray_service.dart';
 import '../../core/theme/theme_provider.dart';
 import '../providers/alerts_provider.dart';
@@ -28,6 +29,7 @@ import 'insights/insights_screen.dart';
 /// is displayed instead.
 class HomePage extends StatefulWidget {
   final ThemeProvider themeProvider;
+  final BatteryPowerOptimizer? powerOptimizer;
   final BatteryProvider batteryProvider;
   final AlertsProvider alertsProvider;
   final TrayService trayService;
@@ -36,6 +38,7 @@ class HomePage extends StatefulWidget {
   const HomePage({
     super.key,
     required this.themeProvider,
+    this.powerOptimizer,
     required this.batteryProvider,
     required this.alertsProvider,
     required this.trayService,
@@ -90,6 +93,7 @@ class _HomePageState extends State<HomePage> {
     return switch (index) {
       0 => BatteryScreen(
         batteryProvider: widget.batteryProvider,
+        powerOptimizer: widget.powerOptimizer,
         alertsProvider: widget.alertsProvider,
         openAlerts: () => setState(() => _currentIndex = 1),
         isActive: true,
