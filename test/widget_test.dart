@@ -19,6 +19,9 @@ class _ReadOnlyBattery extends ChangeNotifier implements BatteryProvider {
   bool get isLoading => false;
 
   @override
+  bool get isRefreshing => false;
+
+  @override
   bool get hasData => true;
 
   @override

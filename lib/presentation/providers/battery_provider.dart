@@ -31,6 +31,10 @@ class BatteryProvider extends ChangeNotifier {
   bool _isVirtualBattery = false;
   Timer? _refreshTimer;
   bool _fetchInProgress = false;
+  bool _disposed = false;
+  bool _pollingPausedForBattery = false;
+  Completer<void>? _manualRefresh;
+  DateTime? _lastSuccessfulRead;
   final _alertGate = BatteryAlertGate();
   static const _historyKey = 'battery_monitor_v1';
   static const _smartAlertKey = 'battery_smart_alerts';
@@ -56,6 +60,8 @@ class BatteryProvider extends ChangeNotifier {
 
   BatteryInfo? get batteryInfo => _batteryInfo;
   bool get isLoading => _isLoading;
+  bool get isRefreshing => _manualRefresh != null;
+  DateTime? get lastSuccessfulRead => _lastSuccessfulRead;
   String? get errorMessage => _errorMessage;
   bool get isNoBattery => _isNoBattery;
   bool get isVirtualBattery => _isVirtualBattery;
@@ -115,35 +121,53 @@ class BatteryProvider extends ChangeNotifier {
   /// Fetches battery info. First call runs the full
   /// powercfg report; subsequent calls use cached data
   /// unless [forceRefreshReport] is true.
-  Future<void> fetchBatteryInfo({bool forceRefreshReport = false}) async {
-    if (_fetchInProgress) return;
-    _fetchInProgress = true;
+  Future<void> fetchBatteryInfo({bool forceRefreshReport = false}) {
+    if (_disposed) return Future<void>.value();
+    if (forceRefreshReport) {
+      final existing = _manualRefresh;
+      if (existing != null) return existing.future;
+      final refresh = _manualRefresh = Completer<void>();
+      if (_fetchInProgress) {
+        notifyListeners();
+      } else {
+        unawaited(_readBattery(forceReport: true));
+      }
+      return refresh.future;
+    }
+    if (_fetchInProgress) return Future<void>.value();
+    return _readBattery(forceReport: false);
+  }
 
+  Future<void> _readBattery({required bool forceReport}) async {
+    _fetchInProgress = true;
     _isLoading = _batteryInfo == null;
-    _errorMessage = null;
-    notifyListeners();
+    if (_isLoading || forceReport) notifyListeners();
 
     try {
-      _batteryInfo = await _repository.getBatteryInfo(
-        forceRefreshReport: forceRefreshReport,
+      final reading = await _repository.getBatteryInfo(
+        forceRefreshReport: forceReport,
       );
+      if (_disposed) return;
+      _batteryInfo = reading;
+      _lastSuccessfulRead = DateTime.now();
       _isNoBattery = false;
       _isVirtualBattery = false;
       _errorMessage = null;
       _checkAlerts();
-      _record(_batteryInfo!);
+      _record(reading);
+      if (_pollingPausedForBattery) _schedulePolling();
     } on NoBatteryException {
+      _clearReading();
       _isNoBattery = true;
       _isVirtualBattery = false;
       _errorMessage = AppStrings.tr('error_no_battery');
-      // No point in polling when there is no battery.
-      stopPeriodicRefresh();
+      _pausePollingForBattery();
     } on VirtualBatteryException {
+      _clearReading();
       _isVirtualBattery = true;
       _isNoBattery = false;
       _errorMessage = AppStrings.tr('error_virtual_battery');
-      // Virtual batteries don't change — stop polling.
-      stopPeriodicRefresh();
+      _pausePollingForBattery();
     } on BatteryReportException catch (e) {
       debugPrint(e.message);
       _errorMessage = AppStrings.tr('error_report_failed');
@@ -153,25 +177,53 @@ class BatteryProvider extends ChangeNotifier {
     } finally {
       _fetchInProgress = false;
       _isLoading = false;
-      notifyListeners();
+      if (forceReport) {
+        _manualRefresh?.complete();
+        _manualRefresh = null;
+      }
+      if (!_disposed) {
+        if (_manualRefresh != null) {
+          unawaited(_readBattery(forceReport: true));
+        } else {
+          notifyListeners();
+        }
+      }
     }
   }
 
-  /// Starts periodic refresh (level-only, no report).
-  void startPeriodicRefresh() {
+  void _clearReading() {
+    _batteryInfo = null;
+    _lastSuccessfulRead = null;
+  }
+
+  void _pausePollingForBattery() {
+    if (_refreshTimer != null) {
+      stopPeriodicRefresh();
+      _pollingPausedForBattery = true;
+    }
+  }
+
+  void _schedulePolling() {
+    _pollingPausedForBattery = false;
     _refreshTimer?.cancel();
     _refreshTimer = Timer.periodic(
       AppConstants.refreshInterval,
       (_) => fetchBatteryInfo(),
     );
-    // Fetch immediately with full report on first call.
-    fetchBatteryInfo(forceRefreshReport: true);
+  }
+
+  /// Starts periodic refresh and reads a full report immediately.
+  void startPeriodicRefresh() {
+    if (_disposed) return;
+    _schedulePolling();
+    unawaited(fetchBatteryInfo(forceRefreshReport: true));
   }
 
   /// Stops periodic refresh.
   void stopPeriodicRefresh() {
     _refreshTimer?.cancel();
     _refreshTimer = null;
+    _pollingPausedForBattery = false;
   }
 
   /// Manually refreshes (re-runs powercfg).
@@ -217,7 +269,10 @@ class BatteryProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    _refreshTimer?.cancel();
+    _disposed = true;
+    stopPeriodicRefresh();
+    _manualRefresh?.complete();
+    _manualRefresh = null;
     super.dispose();
   }
 }

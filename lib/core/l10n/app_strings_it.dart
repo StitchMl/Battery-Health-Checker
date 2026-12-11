@@ -173,6 +173,8 @@ const italianAppStrings = <String, String>{
   'charging_status': 'Stato di ricarica',
   'health': 'Stato di salute',
   'refresh': 'Aggiorna',
+  'battery_stale': 'Dati non aggiornati: mostro l’ultima lettura riuscita.',
+  'battery_last_read': 'Ultima lettura: \$when',
   'battery_report_info':
       'Dati sulla salute della batteria dal report di Windows',
   'smart_alerts': 'Avvisi batteria',

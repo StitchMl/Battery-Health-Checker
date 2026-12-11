@@ -247,6 +247,8 @@ class AppStrings {
     'charging_status': 'Charging Status',
     'health': 'Health',
     'refresh': 'Refresh',
+    'battery_stale': 'Showing the last successful reading.',
+    'battery_last_read': 'Last reading: \$when',
     'battery_report_info': 'Health data from Windows battery report',
 
     // Alert screen
@@ -420,6 +422,8 @@ class AppStrings {
     'charging_status': 'حالة الشحن',
     'health': 'الصحة',
     'refresh': 'تحديث',
+    'battery_stale': 'يتم عرض آخر قراءة ناجحة.',
+    'battery_last_read': 'آخر قراءة: \$when',
     'battery_report_info': 'بيانات الصحة من تقرير بطارية ويندوز',
 
     'smart_alerts': 'التنبيهات الذكية',
@@ -585,6 +589,8 @@ class AppStrings {
     'charging_status': 'Estado de Carga',
     'health': 'Salud',
     'refresh': 'Actualizar',
+    'battery_stale': 'Se muestra la última lectura correcta.',
+    'battery_last_read': 'Última lectura: \$when',
     'battery_report_info':
         'Datos de salud del informe de batería '
         'de Windows',

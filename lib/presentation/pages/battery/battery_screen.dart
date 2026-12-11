@@ -70,7 +70,10 @@ class BatteryScreen extends StatelessWidget {
           computerHistory: computerHistory,
           openAlerts: openAlerts,
           onRefresh: () => batteryProvider.refresh(),
-          isRefreshing: batteryProvider.isLoading,
+          isRefreshing: batteryProvider.isRefreshing,
+          lastSuccessfulRead: batteryProvider.errorMessage == null
+              ? null
+              : batteryProvider.lastSuccessfulRead,
           isActive: isActive,
         );
       },
@@ -86,6 +89,7 @@ class _BatteryContent extends StatelessWidget {
   final Future<ComputerHistory>? computerHistory;
   final VoidCallback onRefresh;
   final bool isRefreshing;
+  final DateTime? lastSuccessfulRead;
   final bool isActive;
 
   const _BatteryContent({
@@ -96,12 +100,14 @@ class _BatteryContent extends StatelessWidget {
     this.computerHistory,
     required this.onRefresh,
     required this.isRefreshing,
+    this.lastSuccessfulRead,
     this.isActive = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final lastRead = lastSuccessfulRead;
     final wear = info.wearPercent;
     final unknown = AppStrings.tr('not_reported');
     final manufacture = info.manufactureDate;
@@ -138,7 +144,7 @@ class _BatteryContent extends StatelessWidget {
                     level: info.level,
                     isCharging: info.isCharging,
                     size: 155,
-                    isActive: isActive,
+                    isActive: isActive && lastRead == null,
                   ),
                   const SizedBox(height: 24),
                   Row(
@@ -175,6 +181,10 @@ class _BatteryContent extends StatelessWidget {
                       ),
                     ],
                   ),
+                  if (lastRead != null) ...[
+                    const SizedBox(height: 12),
+                    _StaleReading(lastRead: lastRead),
+                  ],
                   const SizedBox(height: 18),
                   SizedBox(
                     width: 220,
@@ -205,12 +215,13 @@ class _BatteryContent extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  BatteryCareCard(
-                    battery: info,
-                    alerts: alerts,
-                    powerOptimizer: powerOptimizer,
-                    openAlerts: openAlerts,
-                  ),
+                  if (lastRead == null)
+                    BatteryCareCard(
+                      battery: info,
+                      alerts: alerts,
+                      powerOptimizer: powerOptimizer,
+                      openAlerts: openAlerts,
+                    ),
                 ],
               ),
             ),
@@ -492,6 +503,52 @@ class _SectionHeader extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _StaleReading extends StatelessWidget {
+  final DateTime lastRead;
+
+  const _StaleReading({required this.lastRead});
+
+  @override
+  Widget build(BuildContext context) {
+    final localizations = MaterialLocalizations.of(context);
+    final date = localizations.formatShortDate(lastRead);
+    final time = localizations.formatTimeOfDay(
+      TimeOfDay.fromDateTime(lastRead),
+      alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
+    );
+    final colors = Theme.of(context).colorScheme;
+    return Semantics(
+      liveRegion: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.errorContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(color: colors.onErrorContainer),
+            textAlign: TextAlign.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(AppStrings.tr('battery_stale')),
+                Text(
+                  AppStrings.trWithParam(
+                    'battery_last_read',
+                    'when',
+                    '$date · $time',
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
