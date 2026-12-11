@@ -5,7 +5,7 @@
 <h1 align="center">Battery Health Checker</h1>
 
 <p align="center">
-  <strong>A beautiful, open-source Windows desktop app to monitor your laptop battery health.</strong>
+  <strong>An open-source Windows app for battery health and PC power diagnostics.</strong>
 </p>
 
 <p align="center">
@@ -37,6 +37,12 @@
 | 🎨 **Themes** | Light, dark, and system-follow modes |
 | 🔄 **Auto-update Check** | Checks GitHub Releases for new versions on startup |
 
+## Desktop PCs and UPS
+
+On a desktop without a battery, Battery Health Checker shows a **PC Power** dashboard instead of battery health. It reports the active power plan, available sleep states, last wake source when available, and retained Windows startup history. It does not estimate wall power or change Windows settings.
+
+If Windows identifies a UPS, the dashboard shows charge level and estimated runtime only when Windows reports them. Not all UPS devices expose those readings.
+
 ## Battery insights in this fork
 
 - **Act on the readings:** open Windows power settings or per-app battery usage, and apply or edit 20% / 80% reminders. Reminders do not stop charging. For a real charge limit, use a supported OEM tool or firmware setting, such as Lenovo Vantage’s Conservation Mode.
@@ -58,7 +64,7 @@
 
 ### Update on Windows
 
-Download the Windows x64 portable ZIP from [this fork's releases](https://github.com/StitchMl/Battery-Health-Checker/releases/latest), not from the upstream app's update prompt. Close the old version completely, including its notification-area icon. Extract the entire ZIP into a new folder and run `battery_checker.exe` from there; it needs the bundled DLLs and `data` folder. Create a new shortcut if you use one. The portable ZIP does not replace an existing Setup installation or require uninstalling it first. If Windows reports missing Microsoft Visual C++ libraries, install the [official x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe).
+The fork checks [its own releases](https://github.com/StitchMl/Battery-Health-Checker/releases/latest) and can notify you of a newer version; it does not install it. An original upstream build may still check upstream. In either case, download the Windows x64 portable ZIP from the fork’s releases page. Close the old version completely, including its notification-area icon. Extract the entire ZIP into a new folder and run `battery_checker.exe` from there; it needs the bundled DLLs and `data` folder. Update your desktop shortcut if you use one. If **Start with Windows** was enabled, turn it off and back on in the new version to register the new executable path. The portable ZIP does not replace an existing Setup installation or require uninstalling it first. If Windows reports missing Microsoft Visual C++ libraries, install the [official x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe).
 
 ## 📸 Screenshots
 
@@ -74,7 +80,7 @@ The project follows a **clean architecture** pattern with clear separation of co
 lib/
 ├── core/               # Shared utilities, themes, services, constants
 │   ├── constants/      # App-wide colors (AppColors) and constants
-│   ├── l10n/           # Localization strings (EN, AR, ES)
+│   ├── l10n/           # Localization strings (EN, AR, ES, IT)
 │   ├── services/       # Tray, notification, startup, and update services
 │   ├── theme/          # Light/dark theme definitions & ThemeProvider
 │   ├── utils/          # Battery utility helpers
@@ -108,15 +114,15 @@ lib/
 
 - **Flutter SDK** `3.41+` (stable channel)
 - **Dart SDK** `3.11+`
-- **Windows 10/11** with a laptop battery
+- **Windows 10/11**; a battery is only needed for battery-specific readings
 - **Git** for cloning the repository
 
 ### Option 1: Using Flutter directly
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/LotfiBoukhemerra/Battery-Health-Checker-App.git
-cd Battery-Health-Checker-App
+git clone https://github.com/StitchMl/Battery-Health-Checker.git
+cd Battery-Health-Checker
 
 # 2. Install dependencies
 flutter pub get
@@ -142,8 +148,8 @@ If you manage multiple Flutter versions with [FVM](https://fvm.app):
 dart pub global activate fvm
 
 # 2. Clone and enter the project
-git clone https://github.com/LotfiBoukhemerra/Battery-Health-Checker-App.git
-cd Battery-Health-Checker-App
+git clone https://github.com/StitchMl/Battery-Health-Checker.git
+cd Battery-Health-Checker
 
 # 3. Install the required Flutter version
 fvm install 3.41.7
@@ -166,8 +172,8 @@ dart pub global activate puro
 puro create battery_checker stable
 
 # 3. Clone and enter the project
-git clone https://github.com/LotfiBoukhemerra/Battery-Health-Checker-App.git
-cd Battery-Health-Checker-App
+git clone https://github.com/StitchMl/Battery-Health-Checker.git
+cd Battery-Health-Checker
 
 # 4. Use the Puro environment
 puro use battery_checker
