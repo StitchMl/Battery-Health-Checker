@@ -107,7 +107,10 @@ void main() {
     await read;
     await tester.pump();
     expect(find.text('Showing the last successful reading.'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Last reading: .+')), findsOneWidget);
+    expect(
+      find.textContaining(RegExp(r'^Last reading: .+ · .+')),
+      findsOneWidget,
+    );
     expect(provider.batteryInfo, same(battery));
 
     await tester.tap(find.text('Refresh'));

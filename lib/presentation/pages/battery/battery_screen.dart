@@ -5,6 +5,7 @@ import '../../../core/constants/app_colors.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/services/battery_power_optimizer.dart';
 import '../../../core/services/windows_computer_history.dart';
+import '../../../core/services/windows_desktop_power.dart';
 import '../../../core/widgets/app_error_widget.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../domain/entities/battery_info.dart';
@@ -13,6 +14,7 @@ import '../../providers/battery_provider.dart';
 import '../../providers/alerts_provider.dart';
 import 'battery_care_card.dart';
 import 'computer_history_card.dart';
+import 'desktop_power_screen.dart';
 import '../../widgets/battery_info_row.dart';
 import '../../widgets/wave_battery_indicator.dart';
 
@@ -26,6 +28,7 @@ class BatteryScreen extends StatelessWidget {
   final VoidCallback? openAlerts;
   final BatteryPowerOptimizer? powerOptimizer;
   final Future<ComputerHistory>? computerHistory;
+  final WindowsDesktopPower desktopPower;
 
   /// Whether the wave animation should be active.
   final bool isActive;
@@ -37,6 +40,7 @@ class BatteryScreen extends StatelessWidget {
     this.openAlerts,
     this.powerOptimizer,
     this.computerHistory,
+    this.desktopPower = const WindowsDesktopPower(),
     this.isActive = true,
   });
 
@@ -45,6 +49,14 @@ class BatteryScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: batteryProvider,
       builder: (context, _) {
+        if (!batteryProvider.hasData && batteryProvider.isNoBattery) {
+          return DesktopPowerScreen(
+            upsDetected: batteryProvider.isUps,
+            recheck: batteryProvider.refresh,
+            history: computerHistory,
+            source: desktopPower,
+          );
+        }
         if (batteryProvider.isLoading && !batteryProvider.hasData) {
           return const Center(
             child: CircularProgressIndicator(color: AppColors.primary),

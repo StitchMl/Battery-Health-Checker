@@ -4,6 +4,7 @@ import 'package:battery_plus/battery_plus.dart';
 import 'package:flutter/services.dart';
 import 'package:html/parser.dart' as html_parser;
 
+import '../../core/services/windows_desktop_power.dart';
 import '../../domain/entities/battery_info.dart';
 import '../../domain/entities/battery_insights.dart';
 import '../../domain/entities/battery_service_dates.dart';
@@ -35,7 +36,22 @@ class WindowsBatteryDataSource {
     // querying battery_plus, which may throw on systems
     // without a battery.
     if (_cachedReport == null || forceRefreshReport) {
-      _cachedReport = await _parseBatteryReport();
+      final supply = await const WindowsDesktopPower().supply();
+      if (supply.kind == DesktopSupplyKind.mains ||
+          supply.kind == DesktopSupplyKind.ups) {
+        _cachedReport = null;
+        throw NoBatteryException(ups: supply.kind == DesktopSupplyKind.ups);
+      }
+      try {
+        _cachedReport = await _parseBatteryReport();
+      } on NoBatteryException {
+        if (supply.kind == DesktopSupplyKind.battery) {
+          throw BatteryReportException(
+            'Windows detects a battery, but the report has no readable battery data.',
+          );
+        }
+        rethrow;
+      }
       _batteryDates = await _readBatteryDates();
     }
 
@@ -49,7 +65,7 @@ class WindowsBatteryDataSource {
       final state = await _battery.batteryState;
       isCharging = state == BatteryState.charging || state == BatteryState.full;
     } on PlatformException {
-      throw NoBatteryException();
+      throw BatteryReportException('Windows battery status is unavailable.');
     }
 
     final report = _cachedReport!;
@@ -218,11 +234,7 @@ class WindowsBatteryDataSource {
     }
 
     if (!batteryTableFound) {
-      throw NoBatteryException();
-    }
-
-    if (designCapacity == 0 && fullChargeCapacity == 0) {
-      throw NoBatteryException();
+      throw BatteryReportException('Installed batteries section unavailable.');
     }
 
     // Detect virtual machine batteries that report
@@ -301,6 +313,10 @@ class _ReportData {
 
 /// Thrown when no battery is detected on the system.
 class NoBatteryException implements Exception {
+  final bool ups;
+
+  const NoBatteryException({this.ups = false});
+
   @override
   String toString() => 'No battery detected on this device';
 }

@@ -285,6 +285,43 @@ std::unique_ptr<flutter::MethodChannel<EncodableValue>> RegisterBatteryMetrics(
   channel->SetMethodCallHandler([](const auto& call, auto result) {
     if (call.method_name() == "batteryDates") {
       result->Success(EncodableValue(CollectBatteryDates()));
+    } else if (call.method_name() == "systemSupply") {
+      SYSTEM_POWER_CAPABILITIES capabilities{};
+      SYSTEM_POWER_STATUS status{};
+      const bool caps_ok = GetPwrCapabilities(&capabilities) != FALSE;
+      const bool status_ok = GetSystemPowerStatus(&status) != FALSE;
+      const bool status_known = status_ok && status.BatteryFlag != 255;
+      const bool status_has_battery = status_known &&
+                                      (status.BatteryFlag & 128) == 0;
+      const char* kind = "unknown";
+      if (caps_ok && ((capabilities.SystemBatteriesPresent &&
+                      capabilities.BatteriesAreShortTerm) ||
+                     (capabilities.UpsPresent &&
+                      !capabilities.SystemBatteriesPresent))) {
+        kind = "ups";
+      } else if (caps_ok && capabilities.SystemBatteriesPresent) {
+        kind = "battery";
+      } else if ((status_known && !status_has_battery) ||
+                 (caps_ok && !status_has_battery)) {
+        kind = "mains";
+      }
+      EncodableMap reading;
+      reading[EncodableValue("kind")] = EncodableValue(kind);
+      if (status_ok && status.ACLineStatus <= 1) {
+        reading[EncodableValue("plugged")] = EncodableValue(status.ACLineStatus == 1);
+      }
+      if (status_has_battery) {
+        if (status.BatteryLifePercent <= 100) {
+          reading[EncodableValue("percent")] =
+              EncodableValue(static_cast<int32_t>(status.BatteryLifePercent));
+        }
+        if (status.ACLineStatus == 0 &&
+            status.BatteryLifeTime != static_cast<DWORD>(-1)) {
+          reading[EncodableValue("seconds")] =
+              EncodableValue(static_cast<int64_t>(status.BatteryLifeTime));
+        }
+      }
+      result->Success(EncodableValue(reading));
     } else if (call.method_name() == "powerStatus") {
       SYSTEM_POWER_STATUS status{};
       if (!GetSystemPowerStatus(&status)) {

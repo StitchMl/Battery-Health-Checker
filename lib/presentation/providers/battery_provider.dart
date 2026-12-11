@@ -28,6 +28,7 @@ class BatteryProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   bool _isNoBattery = false;
+  bool _isUps = false;
   bool _isVirtualBattery = false;
   Timer? _refreshTimer;
   bool _fetchInProgress = false;
@@ -64,6 +65,7 @@ class BatteryProvider extends ChangeNotifier {
   DateTime? get lastSuccessfulRead => _lastSuccessfulRead;
   String? get errorMessage => _errorMessage;
   bool get isNoBattery => _isNoBattery;
+  bool get isUps => _isUps;
   bool get isVirtualBattery => _isVirtualBattery;
   bool get hasData => _batteryInfo != null;
   bool get smartAlertsEnabled => _smartAlertsEnabled;
@@ -151,21 +153,24 @@ class BatteryProvider extends ChangeNotifier {
       _batteryInfo = reading;
       _lastSuccessfulRead = DateTime.now();
       _isNoBattery = false;
+      _isUps = false;
       _isVirtualBattery = false;
       _errorMessage = null;
       _checkAlerts();
       _record(reading);
       if (_pollingPausedForBattery) _schedulePolling();
-    } on NoBatteryException {
+    } on NoBatteryException catch (e) {
       _clearReading();
       _isNoBattery = true;
+      _isUps = e.ups;
       _isVirtualBattery = false;
-      _errorMessage = AppStrings.tr('error_no_battery');
+      _errorMessage = null;
       _pausePollingForBattery();
     } on VirtualBatteryException {
       _clearReading();
       _isVirtualBattery = true;
       _isNoBattery = false;
+      _isUps = false;
       _errorMessage = AppStrings.tr('error_virtual_battery');
       _pausePollingForBattery();
     } on BatteryReportException catch (e) {

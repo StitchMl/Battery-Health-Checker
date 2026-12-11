@@ -187,7 +187,16 @@ class _HomePageState extends State<HomePage> {
                   HugeIcons.strokeRoundedBatteryFull,
                   color: AppColors.primary,
                 ),
-                label: Text(AppStrings.tr('battery')),
+                label: ListenableBuilder(
+                  listenable: widget.batteryProvider,
+                  builder: (context, _) => Text(
+                    AppStrings.tr(
+                      widget.batteryProvider.isNoBattery
+                          ? 'desktop_title'
+                          : 'battery',
+                    ),
+                  ),
+                ),
               ),
               NavigationRailDestination(
                 icon: const Icon(HugeIcons.strokeRoundedNotification03),
